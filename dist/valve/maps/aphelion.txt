@@ -1,0 +1,5 @@
+APHELION - Half-Life Deathmatch, 2-10 oyuncu
+
+Parcalanmis bir ayin yorungesindeki istasyon.
+Kontrol odasindaki dugme reaktor bolmesini uzaya acar:
+8 saniye icinde disari cikmayan olur.
