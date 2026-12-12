@@ -1,5 +1,5 @@
-APHELION - Half-Life Deathmatch, 2-10 oyuncu
+APHELION - Half-Life Deathmatch, 2-10 players
 
-Parcalanmis bir ayin yorungesindeki istasyon.
-Kontrol odasindaki dugme reaktor bolmesini uzaya acar:
-8 saniye icinde disari cikmayan olur.
+A station orbiting a shattered moon.
+The button in the control gallery opens the reactor bay to space:
+whoever is not out within 8 seconds dies.

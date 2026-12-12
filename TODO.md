@@ -1,0 +1,40 @@
+# TODO
+
+## Open
+
+- [ ] First release: its version, and whether it is a pre-release (User decisions). Then the release steps in CLAUDE.md (Git).
+- [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
+  release zip goes there (M2).
+
+## User decisions
+
+- [ ] Version of the first release (proposed: v0.1.0, a pre-release until the playtest passes).
+
+## In-game checks
+
+Setup for every check: `build.ps1 -Install` has installed the map. Start Half-Life with the launch options `-console -dev -condebug`,
+then in the console `sv_lan 1`, `deathmatch 1`, `maxplayers 8`, `map aphelion`. After a run, Claude reads `qconsole.log` in the
+Half-Life folder. Answer each check in words.
+
+- [ ] Loading and sky: the map loads, the console shows no missing sound, sprite or model, and the sky (stars, a nebula band, a broken moon,
+  a sun) shows from the reactor bay, the upper deck skylight and the EVA without seams between its faces.
+- [ ] Light: walk every area in [DESIGN](docs/DESIGN.md) (Layout). No area is too dark to see a player in, none washed out. The darkest by
+  the BSP checker are the reactor bridges and the stairwell from the charger deck to the upper deck.
+- [ ] Signs and text: the wall signs read REACTOR, LIFT, CONTROL, CHARGERS, AIRLOCK and UPPER DECK, the crates FUEL, all legible.
+- [ ] Lifts: from each lower tunnel, walk into the lift. It carries you straight past the ring to the upper deck and pushes you out onto it.
+  Do the same stepping in from the ring.
+- [ ] Stairs: climb the three stairs (east tunnel to the ring, west tunnel to the ring, charger deck to the upper deck) without jumping. No
+  snagging on any step.
+- [ ] Low gravity: in the pit, jumps float. Jump onto a fuel cell, then onto a bridge. Leave the bay to the ring, to a lower tunnel and to the
+  upper deck: jumps are normal again in each.
+- [ ] EVA: from each pier, jump to the gauss island; you land on it. Walk off a pier without jumping: you die.
+- [ ] Hull breach, alone: press the button in the control gallery and run into the reactor bay. Siren, red lights and "HULL BREACH!  LEAVE
+  THE REACTOR BAY"; at 5 s "SHIELDS CLOSING: 3 SECONDS"; at 8 s shields close every opening and the field closes the top; you are pulled
+  up and die. At 13.5 s the siren and the wind stop; at about 14 s the shields lower and "PRESSURE RESTORED" shows. A second press within
+  60 s does nothing.
+- [ ] Hull breach, in a doorway: stand in a bay opening as the shields close at 8 s. You die and are not stuck in the shield.
+- [ ] Hull breach, outside: stay on the ring during a breach. You hear it but take no damage.
+- [ ] Chargers: on the charger deck, the health charger gives health and the HEV charger gives armour.
+- [ ] Performance: `r_speeds 1` in the reactor bay shows wpoly roughly below 1500.
+- [ ] With friends: on a listen server with `sv_allowdownload 1`, a friend without the map joins. They download the map and the sky, see the
+  sky and the textures, and play a round with you; breach, lifts and low gravity behave for both.

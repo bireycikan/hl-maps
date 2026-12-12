@@ -1,43 +1,72 @@
 # aphelion
 
-Half-Life Deathmatch haritası, 2-10 oyuncu. Parçalanmış bir ayın yörüngesindeki istasyon.
+A Half-Life Deathmatch map for 2–10 players: a station orbiting a shattered moon. A button in the control gallery
+opens the reactor bay to space, and whoever is still inside eight seconds later dies.
 
-## Harita
+![The reactor bay](previews/1_reactor.jpg)
 
-| Bölüm | Kat | Ne var |
-|---|---|---|
-| Reaktör bölmesi | 0-640 | Ortada reaktör, dört köprü, tabanda düşük yerçekimi. Çukurda longjump, köprüde RPG |
-| Alt tüneller (doğu/batı) | 0 | 357, pompalı, satchel. Asansör ve merdiven buradan çıkar |
-| Ana halka | 192 | Kuzeyde kontrol odası, güneyde can ve zırh şarjı |
-| Üst kat | 384 | Crossbow, hornet gun, snark. Reaktöre bakan balkon |
-| Uzay yürüyüşü (kuzey dışı) | 192 | Gauss. Düşen ölür |
+The images in `previews/` are renders from the movement checker, not game screenshots. Layout, mechanics and design:
+[DESIGN](docs/DESIGN.md).
 
-**Gövde delinmesi:** Kontrol odasındaki düğme sireni başlatır. 8 saniye sonra reaktör bölmesinin bütün
-çıkışları kalkanla kapanır ve içeride kalan herkes ölür. 13,5. saniyede kalkanlar iner. Düğme 60 saniyede bir çalışır.
+## Playing
 
-**Asansörler** içine yürüyünce yukarı iter ve doğrudan üst kata çıkarır.
+1. Download `aphelion-<version>.zip` from the [releases](https://github.com/bireycikan/hl-maps/releases) and unzip it into the Half-Life
+   folder (`...\Steam\steamapps\common\Half-Life`): it holds a `valve` folder that merges with the game's own.
+2. Start Half-Life with the launch option `-console`, then in the console:
 
-## Derleme
+       deathmatch 1
+       maxplayers 8
+       map aphelion
 
-Derlenmiş harita `dist/valve/maps/aphelion.bsp` içinde hazır. Haritayı değiştirirsen yeniden derle:
+## On a server
 
-- **Windows:** `derle.ps1`. Kurulum, projenin son durumu ve yapılacaklar: **[WINDOWS.md](WINDOWS.md)**
-- **macOS/Linux:** `./derle.sh <sdHLCSG, sdHLBSP, sdHLVIS ve sdHLRAD'ın bulunduğu klasör>`
+1. Put the zip's `valve` folder into the server's `valve` folder.
+2. Add `aphelion` to `mapcycle.txt`, or run `changelevel aphelion` in the server console.
+3. Keep `sv_allowdownload 1` in `server.cfg` so players without the map download it when they join. The textures are inside the `.bsp`;
+   `aphelion.res` makes them download the sky.
+4. Keep `sv_gravity 800`: the lifts do not work with a higher value.
 
-Derleyici: [SDHLT](https://github.com/seedee/SDHLT) 1.3.1.
+## Setup (development)
 
-## Sunucuya kurulum
+Windows only. The project is built, checked and played on Windows.
 
-1. `dist/valve` içindekileri sunucunun `valve` klasörüne kopyala.
-2. `mapcycle.txt` dosyasına `aphelion` satırını ekle veya konsola `changelevel aphelion` yaz.
-3. Arkadaşların haritayı bağlanırken indirebilsin diye `server.cfg` içinde `sv_allowdownload 1` olsun.
-   Dokular `.bsp` içine gömülür. Gökyüzü dosyalarını `aphelion.res` indirtir.
+- **Python 3** from [python.org](https://www.python.org/downloads/), with the `py` launcher. No packages.
+- **MSYS2** in `C:\msys64` from [msys2.org](https://www.msys2.org/), with clang for the checks written in C++: in the MSYS2 shell,
+  `pacman -S mingw-w64-clang-x86_64-clang`.
+- **SDHLT 1.3.1**, the map compilers: unzip `sdhlt-v1.3.1.zip` from its
+  [release](https://github.com/seedee/SDHLT/releases/tag/v1.3.1) into `sdhlt\` in the repo, so that
+  `sdhlt\sdhlt-v1.3.1\tools\Win64\sdHLCSG_x64.exe` exists.
+- **Half-Life** from Steam. The build finds it through Steam.
 
-`sv_gravity 800` varsayılır. Daha yüksek değerde asansörler çalışmaz.
+## Building
 
-## Dosyalar
+In the repo folder:
 
-- `aphelion.map`, `aphelion.wad`: harita kaynağı (Valve 220) ve dokuları. J.A.C.K. veya TrenchBroom ile açılabilir.
-- `src/`: haritayı, dokuları ve gökyüzünü üreten kod, ayrıca kontrol programı
-- `dist/valve/`: sunucuya kopyalanacak dosyalar
-- `onizleme/`: kontrol programının çizdiği görüntüler. Oyun içi görüntü değildir
+    powershell -ExecutionPolicy Bypass -File build.ps1
+
+This generates the textures and the map, runs the movement checks, compiles the map, checks the compiled `.bsp`
+and copies it to `dist\valve\maps\`. Any failed check stops the build before `dist\` changes.
+
+Options:
+
+- `-Install`: copies `dist\valve` into the game's `valve` folder, then loads the map on the game's dedicated server and fails on any
+  error in its console.
+- `-Previews`: renders `previews\` again (about 5 minutes).
+- `-Sky`: generates the sky in `dist\valve\gfx\env\` again.
+- `-Package`: writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is uncommitted. It
+  does not build.
+- `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, clang and Half-Life are when they are not in the default places.
+
+The build log is `build\aphelion.log`.
+
+The compilers do not give the same bytes twice. When the map did not change, `git checkout dist/valve/maps/aphelion.bsp` drops the
+rebuilt `.bsp`.
+
+## Files
+
+- `src/`: the generators of the textures, the map and the sky, and the checks.
+- `aphelion.map`, `aphelion.wad`: the generated map source (Valve 220) and its textures. They open in J.A.C.K. or TrenchBroom, but
+  the build writes over them, so lasting changes go into the generators.
+- `dist/valve/`: what goes into the game's or the server's `valve` folder.
+- `previews/`: renders of the map.
+- `sdhlt/`, `build/`: the compilers and the build output. Not in git.

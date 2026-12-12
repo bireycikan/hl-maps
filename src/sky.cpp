@@ -1,5 +1,3 @@
-// Skybox for aphelion: starfield, nebula band, fractured crescent moon, sun.
-// Output: gfx/env/aphelion{rt,lf,ft,bk,up,dn}.tga (24-bit, uncompressed)
 #define _CRT_SECURE_NO_WARNINGS
 #include <cstdio>
 #include <cmath>
@@ -28,7 +26,6 @@ static V shade(V d){
       double sz=(L==0?.0048:.0034);double I=exp(-ang*ang/(sz*sz)*1.6)*(L==0?330:L==1?190:120)*(.35+m*m);double t=rnd(a+9,bb,e);
       c=c+V{I*(t>.6?1:.8),I*.92,I*(t<.45?1.1:.78)};}}
   double sa=acos(std::min(1.0,dot(d,sunD)));c=c+V{255,244,226}*(sa<.035?1.4:0)+V{190,180,200}*(.9*exp(-sa*13))+V{70,74,110}*(.8*exp(-sa*3.6));
-  // moon with a fracture and debris
   V u=nrm(cross(moonC,V{0,0,1})),v=cross(u,moonC);double R=.40;double mx=dot(d,u)/dot(d,moonC),my=dot(d,v)/dot(d,moonC);
   if(dot(d,moonC)>.5){auto body=[&](double cx,double cy,double r,double ph,bool main){double X=(mx-cx)/r,Y=(my-cy)/r,rr=X*X+Y*Y;if(rr>=1)return;
       if(main){double cut=X*.72+Y*.69-.50+(noise({X*5,Y*5,2})-.5)*.34;if(cut>0)return;}
@@ -42,7 +39,7 @@ static V shade(V d){
     double rr=sqrt(mx*mx+my*my)/R;if(rr>1)c=c+V{60,84,120}*(.35*exp(-(rr-1)*9)*std::max(0.0,.5+.5*(mx*.8+my*.5)/R));}
   return c;}
 int main(int n,char**a){std::string out=a[1];const int S=256,SS=3;
-  struct F{const char*s;V f,r,u;};F fs[6]={ // GoldSrc orientation
+  struct F{const char*s;V f,r,u;};F fs[6]={
    {"rt",{1,0,0},{0,-1,0},{0,0,1}},{"lf",{-1,0,0},{0,1,0},{0,0,1}},{"bk",{0,1,0},{1,0,0},{0,0,1}},{"ft",{0,-1,0},{-1,0,0},{0,0,1}},
    {"up",{0,0,1},{0,-1,0},{-1,0,0}},{"dn",{0,0,-1},{0,-1,0},{1,0,0}}};
   for(auto&f:fs){std::vector<unsigned char>b;b.reserve(S*S*3);

@@ -1,6 +1,4 @@
-// Independent checker for the generated .map: validates brushes, simulates GoldSrc player
-// movement (port of the relevant parts of pm_shared.c) and ray-traces preview images.
-#define _USE_MATH_DEFINES   // M_PI on MSVC
+#define _USE_MATH_DEFINES
 #define _CRT_SECURE_NO_WARNINGS
 #include <cstdio>
 #include <cmath>
@@ -37,7 +35,6 @@ void finish(){for(size_t i=0;i<B.size();i++){auto&b=B[i];for(size_t x=0;x<b.s.si
   for(int k=0;k<3;k++)if(b.hi[k]>4000||b.lo[k]<-4000)err("brush out of world");
   for(auto&s:b.s){if(s.tex=="sky")b.sky=true;if(s.tex=="CLIP")b.clip=true;if(s.tex=="AAATRIGGER")b.trig=true;}}}
 bool isSolidEnt(Ent&e){string c=e.c();return c=="worldspawn"||c=="func_detail"||c=="func_wall"||c=="func_button"||c=="func_healthcharger"||c=="func_recharge"||(c=="func_wall_toggle"&&e.kv["spawnflags"]!="1");}
-// ---------------------------------------------------------------- movement
 struct Hull{vector<pair<V,double>>p;V lo,hi;};vector<Hull>H;const V EXT{16,16,36};
 void buildHulls(bool field){H.clear();for(auto&b:B){if(b.trig||!isSolidEnt(E[b.ent]))continue;if(!field&&E[b.ent].c()=="func_wall_toggle")continue;Hull h;auto add=[&](V n,double d){h.p.push_back({n,d+fabs(n.x)*EXT.x+fabs(n.y)*EXT.y+fabs(n.z)*EXT.z});};for(auto&s:b.s)add(s.n,s.d);
    for(int k=0;k<3;k++){V n;n[k]=1;add(n,b.hi[k]);n[k]=-1;add(n,-b.lo[k]);}h.lo=b.lo-EXT;h.hi=b.hi+EXT;H.push_back(h);}}
@@ -54,7 +51,7 @@ void step(P&p,V wish,bool jump,bool breach){const double dt=.01;V bv=p.base;if(l
   p.v.z-=p.grav*800*.5*dt;p.v.z+=p.push*dt;
   if(jump&&p.g){p.g=false;p.v.z=sqrt(2*800*45.);p.v.z-=p.grav*800*.5*dt;}
   auto acc=[&](double cap,double a){double add=min(ws,cap)-dot(p.v,w);if(add<=0||!ws)return;p.v=p.v+w*min(add,a*dt*ws);};
-  if(p.g){p.v.z=0;double s=len(p.v);if(s>.1){double ns=max(0.,s-max(s,100.)*4*dt);p.v=p.v*(ns/s);}acc(1e9,10);p.v.z=0;V o=p.o,v=p.v;Tr t=trace(p.o,p.o+p.v*dt);if(t.f==1)p.o=t.end;else{P a=p;fly(a,dt);P b=p;Tr u=trace(b.o,b.o+V{0,0,18});b.o=u.end;fly(b,dt);Tr dn=trace(b.o,b.o-V{0,0,18});if(dn.f<1&&dn.n.z>=.7){b.o=dn.end;V da=a.o-o,db=b.o-o;p=(da.x*da.x+da.y*da.y>db.x*db.x+db.y*db.y)?a:b;}else p=a;}}
+  if(p.g){p.v.z=0;double s=len(p.v);if(s>.1){double ns=max(0.,s-max(s,100.)*4*dt);p.v=p.v*(ns/s);}acc(1e9,10);p.v.z=0;V o=p.o;Tr t=trace(p.o,p.o+p.v*dt);if(t.f==1)p.o=t.end;else{P a=p;fly(a,dt);P b=p;Tr u=trace(b.o,b.o+V{0,0,18});b.o=u.end;fly(b,dt);Tr dn=trace(b.o,b.o-V{0,0,18});if(dn.f<1&&dn.n.z>=.7){b.o=dn.end;V da=a.o-o,db=b.o-o;p=(da.x*da.x+da.y*da.y>db.x*db.x+db.y*db.y)?a:b;}else p=a;}}
   else{acc(30,10);p.v=p.v+bv;fly(p,dt);p.v=p.v-bv;}
   bool was=p.g;double vz=p.v.z;cat(p);if(!p.g)p.v.z-=p.grav*800*.5*dt;else{if(!was)p.fall=max(p.fall,-vz);p.v.z=0;}touch(p,breach);}
 typedef function<void(P&,double,V&,bool&)>Ctl;
@@ -79,10 +76,8 @@ void physics(){buildHulls(true);for(auto&b:B)if(b.trig){Ent&e=E[b.ent];Trig t;st
     if(c.rfind("weapon_",0)==0||c.rfind("ammo_",0)==0||c.rfind("item_",0)==0){n++;V o=e.org()+V{0,0,37-16.};if(stuck(o))err(c+" cannot be reached (solid) at "+e.kv["origin"]);Tr t=trace(o,o-V{0,0,40});if(t.f==1)err(c+" has no floor at "+e.kv["origin"]);}}
   printf("  %d spawns, %d pickups checked\n",sp,n);
   for(auto&a:E)if(a.c().rfind("info_player_d",0)==0)for(auto&b:E)if(&a<&b&&b.c()=="info_player_deathmatch"&&len(a.org()-b.org())<100)err("spawns too close: "+a.kv["origin"]+" / "+b.kv["origin"]);
-  // every target must exist
   map<string,int>names;for(auto&e:E)if(e.kv.count("targetname"))names[e.kv["targetname"]]++;
   for(auto&e:E){vector<string>t;if(e.kv.count("target"))t.push_back(e.kv["target"]);if(e.c()=="multi_manager"){int k=0;for(auto&kv:e.kv)if(kv.first!="classname"&&kv.first!="targetname"&&kv.first!="origin"){t.push_back(kv.first.substr(0,kv.first.find('#')));k++;}if(k>16)err("multi_manager with more than 16 targets");printf("  %s: %d targets\n",e.kv["targetname"].c_str(),k);}for(auto&x:t)if(!names.count(x))err("unknown target "+x);}}
-// ---------------------------------------------------------------- renderer
 struct Hit{double t=1e18;int b=-1,s=-1;};struct Node{V lo,hi;int l=-1,r=-1;vector<int>b;};vector<Node>N;vector<int>vis;
 int build(vector<int>ix){Node n;n.lo={1e9,1e9,1e9};n.hi={-1e9,-1e9,-1e9};for(int i:ix)for(int k=0;k<3;k++){n.lo[k]=min(n.lo[k],B[i].lo[k]);n.hi[k]=max(n.hi[k],B[i].hi[k]);}int id=N.size();N.push_back(n);if(ix.size()<=3){N[id].b=ix;return id;}int ax=0;V d=n.hi-n.lo;if(d.y>d[ax])ax=1;if(d.z>d[ax])ax=2;sort(ix.begin(),ix.end(),[&](int a,int b){return B[a].lo[ax]+B[a].hi[ax]<B[b].lo[ax]+B[b].hi[ax];});int m=ix.size()/2;int l=build(vector<int>(ix.begin(),ix.begin()+m)),r=build(vector<int>(ix.begin()+m,ix.end()));N[id].l=l;N[id].r=r;return id;}
 vector<char>breachVis;bool gBreach=false;
@@ -110,8 +105,8 @@ int main(int n,char**a){parse(a[1],a[2]);finish();int faces=0;for(auto&b:B)if(!b
   for(auto&e:E){if(e.c()=="light"){double r,g,b,i;sscanf(e.kv["_light"].c_str(),"%lf %lf %lf %lf",&r,&g,&b,&i);LS.push_back({e.org(),V{r*r,g*g,b*b}*(1/65025.),i,e.kv.count("targetname")>0});}}
   {double y=142*M_PI/180,p=55*M_PI/180;sunD=V{-cos(y)*cos(p),-sin(y)*cos(p),sin(p)};sunC=V{.80,.86,1}*1.15;}
   struct C{const char*n;V e,t;double f;bool b;};C cams[]={
-   {"1_reaktor",{-290,-150,250},{140,60,170},95,false},{"2_cukur",{215,-215,50},{-60,60,170},100,false},{"3_kontrol",{250,590,262},{-60,400,225},95,false},
-   {"4_uzay",{-232,690,262},{60,900,215},95,false},{"5_halka",{500,-340,256},{430,200,240},90,false},{"6_ustkat",{180,-560,452},{-30,-200,380},95,false},
-   {"7_delinme",{-290,-150,250},{140,60,170},95,true},{"8_istasyon",{-420,1040,330},{120,640,200},95,false},{"9_altkat",{370,-200,52},{560,40,60},95,false}};
+   {"1_reactor",{-290,-150,250},{140,60,170},95,false},{"2_pit",{215,-215,50},{-60,60,170},100,false},{"3_control",{250,590,262},{-60,400,225},95,false},
+   {"4_eva",{-232,690,262},{60,900,215},95,false},{"5_ring",{500,-340,256},{430,200,240},90,false},{"6_upper_deck",{180,-560,452},{-30,-200,380},95,false},
+   {"7_breach",{-290,-150,250},{140,60,170},95,true},{"8_station",{-420,1040,330},{120,640,200},95,false},{"9_lower_tunnel",{370,-200,52},{560,40,60},95,false}};
   int W=atoi(a[5]),aa=atoi(a[6]),gi=atoi(a[7]);for(auto&c:cams){if(n>8&&!strstr(c.n,a[8]))continue;gBreach=c.b;render(string(a[4])+"/"+c.n+".ppm",c.e,c.t,c.f,W,W*9/16,gi,aa);}
   return errors!=0;}

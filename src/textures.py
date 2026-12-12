@@ -1,4 +1,3 @@
-"""Procedural textures for aphelion -> WAD3. Pure standard library."""
 import random, struct, math, os, sys
 
 class Img:
@@ -29,7 +28,6 @@ class Img:
                     s.shade(x, y, x + 2, y + 2, 1.5); s.shade(x + 1, y + 1, x + 2, y + 2, 0.45)
     def grime(s, seed, amt=0.10, streaks=10):
         r = random.Random(seed)
-        # tileable value noise in two octaves + fine grain
         grids = []
         for n in (4, 8, 16):
             grids.append((n, [[r.random() for _ in range(n)] for _ in range(n)]))
@@ -78,13 +76,11 @@ FONT = {k: v for k, v in {
  '1': (4,12,4,4,4,4,14), '2': (14,17,1,6,8,16,31), '3': (30,1,1,14,1,1,30), '-': (0,0,0,31,0,0,0),
  '>': (8,4,2,1,2,4,8), '!': (4,4,4,4,4,0,4)}.items()}
 
-# palette shared by the whole map
 SLATE, SLATE2, TITAN = (62, 74, 92), (46, 55, 70), (128, 140, 156)
 DARK, AMBER, CYAN, RED = (24, 28, 36), (236, 132, 34), (40, 214, 255), (255, 48, 44)
 ZONES = {'n': (40, 170, 230), 's': (70, 200, 120), 'e': (236, 132, 34), 'w': (176, 92, 230)}
 
 def tex_wall(zone, seed, vent=False):
-    """128 wide x 144 tall: exactly one storey (floor at the bottom row)."""
     t = Img(128, 144, DARK); c = ZONES[zone]
     for i in (0, 64):
         t.plate(i + 1, 10, i + 63, 62, SLATE)
@@ -213,7 +209,7 @@ def tex_glass():
 def tex_crate():
     t = Img(64, 64, (70, 78, 90)); t.plate(0, 0, 64, 64, (84, 94, 108), False)
     t.plate(6, 6, 58, 58, (54, 62, 74), False, True); t.rect(6, 28, 58, 38, AMBER)
-    t.text(14, 30, 'YAKIT', DARK, 1)
+    t.text(20, 30, 'FUEL', DARK, 1)
     for x in (12, 46): t.plate(x, 11, x + 6, 25, TITAN, False); t.plate(x, 41, x + 6, 55, TITAN, False)
     t.grime(8, .14, 6)
     return t
@@ -296,16 +292,14 @@ def build_set():
         '+0ap_hp': tex_charger('hp', True), '+Aap_hp': tex_charger('hp', False),
         '+0ap_hev': tex_charger('hev', True), '+Aap_hev': tex_charger('hev', False),
         '{ap_rail': tex_rail(),
-        'ap_sg_reak': tex_sign('REAKTOR', CYAN), 'ap_sg_uzay': tex_sign('UZAY', (230, 240, 255)),
-        'ap_sg_lift': tex_sign('ASANSOR', ZONES['e']), 'ap_sg_kont': tex_sign('KONTROL', ZONES['n']),
-        'ap_sg_gunc': tex_sign('SARJ', ZONES['s']), 'ap_sg_ust': tex_sign('UST KAT', ZONES['w']),
-        # tool textures, so that no other wad is needed
+        'ap_sg_reactor': tex_sign('REACTOR', CYAN), 'ap_sg_airlock': tex_sign('AIRLOCK', (230, 240, 255)),
+        'ap_sg_lift': tex_sign('LIFT', ZONES['e']), 'ap_sg_control': tex_sign('CONTROL', ZONES['n']),
+        'ap_sg_charge': tex_sign('CHARGERS', ZONES['s']), 'ap_sg_upper': tex_sign('UPPER DECK', ZONES['w']),
         'sky': flat((60, 120, 200)), 'NULL': flat((255, 0, 255)), 'AAATRIGGER': flat((220, 120, 20)),
         'CLIP': flat((200, 40, 40)),
     })
     return T
 
-# ---------- palette quantisation + WAD3 ----------
 def quantize(px, n):
     from collections import Counter
     cnt = Counter(tuple(min(255, max(0, int(round(v)))) for v in q) for q in px)
