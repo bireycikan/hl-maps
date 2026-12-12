@@ -78,26 +78,41 @@ public static class PpmToJpeg {
     [PpmToJpeg]::Convert((Resolve-Path $ppm).Path, (Join-Path (Resolve-Path (Split-Path $jpg)).Path (Split-Path $jpg -Leaf)))
 }
 
+function Get-ServerProcess([int]$port) {
+    @(Get-CimInstance Win32_Process -Filter "Name='hlds.exe'" | Where-Object { $_.CommandLine -match "-port $port\b" })
+}
+
+function Stop-Server([int]$port) {
+    foreach ($q in Get-ServerProcess $port) {
+        try { Stop-Process -Id $q.ProcessId -Force -ErrorAction Stop } catch {}
+    }
+    $deadline = (Get-Date).AddSeconds(30)
+    while ((Get-ServerProcess $port).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    if ((Get-ServerProcess $port).Count) { throw "The game server on port $port did not stop" }
+}
+
 function Test-ServerLoad([string]$valve) {
     $root = Split-Path $valve
     $log = Join-Path $root "qconsole.log"
-    Remove-Item $log -ErrorAction SilentlyContinue
-    $port = Get-Random -Minimum 27200 -Maximum 27900
-    $p = Start-Process (Join-Path $root "hlds.exe") -WorkingDirectory $root -PassThru -WindowStyle Minimized -ArgumentList `
-        "-console -game valve -condebug -port $port +sv_lan 1 +developer 2 +maxplayers 8 +deathmatch 1 +map aphelion"
+    $saved = if (Test-Path $log) { [System.IO.File]::ReadAllBytes($log) } else { $null }
+    $lines = @()
     try {
-        $deadline = (Get-Date).AddSeconds(60)
-        while ((Get-Date) -lt $deadline) {
-            Start-Sleep -Milliseconds 500
-            if ((Test-Path $log) -and (Select-String -Path $log -Pattern "entities inhibited|FATAL ERROR" -Quiet)) { break }
-        }
+        Remove-Item $log -ErrorAction SilentlyContinue
+        $port = Get-Random -Minimum 27200 -Maximum 27900
+        Start-Process (Join-Path $root "hlds.exe") -WorkingDirectory $root -WindowStyle Minimized -ArgumentList `
+            "-console -game valve -condebug -port $port +sv_lan 1 +developer 2 +maxplayers 8 +deathmatch 1 +map aphelion"
+        try {
+            $deadline = (Get-Date).AddSeconds(60)
+            while ((Get-Date) -lt $deadline) {
+                Start-Sleep -Milliseconds 500
+                if ((Test-Path $log) -and (Select-String -Path $log -Pattern "entities inhibited|FATAL ERROR" -Quiet)) { break }
+            }
+        } finally { Stop-Server $port }
+        if (-not (Test-Path $log)) { throw "The game server wrote no log" }
+        $lines = Get-Content $log
     } finally {
-        & taskkill /PID $p.Id /T /F 2>&1 | Out-Null
-        Start-Sleep -Milliseconds 500
+        if ($null -ne $saved) { [System.IO.File]::WriteAllBytes($log, $saved) } else { Remove-Item $log -ErrorAction SilentlyContinue }
     }
-    if (-not (Test-Path $log)) { throw "The game server wrote no log" }
-    $lines = Get-Content $log
-    Remove-Item $log -ErrorAction SilentlyContinue
     $harmless = "failed to locate sequence file|room_type not found|exec maps/aphelion_load\.cfg|exec listip\.cfg|exec banned\.cfg|Can't init info_texlights"
     $bad = @($lines | Where-Object { $_ -match "error|fell out|can't|couldn't|missing|not found|bad |overflow" -and $_ -notmatch $harmless })
     if (-not ($lines -match "entities inhibited")) { $bad += "the map did not finish loading" }

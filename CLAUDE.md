@@ -31,7 +31,7 @@ Folders:
 
 1. **Windows only.** The project is built, checked and played on Windows. A result from another system counts as unchecked, and nothing in the repo serves another system.
 2. **No game files in git or a release:** nothing copied from the Half-Life install (sounds, sprites, models, WADs, maps). The map uses stock game files by name only; every texture and the sky are generated.
-3. **The game install is written only by `build.ps1 -Install`:** it copies `dist/valve` into the game's `valve` folder, runs the game's dedicated server for the load test, stops it and deletes the server's console log. Nothing else there is changed. Other repositories are never changed from here.
+3. **The game install is written only by `build.ps1 -Install`:** it copies `dist/valve` into the game's `valve` folder, runs the game's dedicated server for the load test, stops it and puts back `qconsole.log` as it was before. Nothing else there is changed. Other repositories are never changed from here.
 4. **Generated files are never edited by hand:** `aphelion.map`, `aphelion.wad`, the `.bsp`, the sky and `previews/` come from the build; a change goes into the generators.
 5. **Claude cannot play the game.** Anything that must be seen, heard or felt in game is an in-game check in the TODO for the user and is not done until the user confirms it. A step is done once its checks in code pass (Testing); its in-game checks wait in the TODO. Each check names where in the map to go (the areas in the [design](docs/DESIGN.md)), the console setup (players, `deathmatch`, cheats) and what should happen, so the user can answer in words. After a run Claude reads `qconsole.log` in the Half-Life folder.
 
@@ -39,7 +39,7 @@ Folders:
 
 Each fact lives in one place; other docs link to it instead of repeating it:
 
-- binding rules → this file · playing, server setup, development setup and building → [README](README.md) · layout, mechanics, the rules the map must keep, engine behavior the checks rely on, design decisions → [design](docs/DESIGN.md) · milestones → [ROADMAP](ROADMAP.md) · goals, steps and decisions of a milestone that needs a plan → `docs/plans/` · everything left to do, in-game checks, user decisions and hypotheses to confirm → [TODO](TODO.md) · changes a player notices → [CHANGELOG](CHANGELOG.md)
+- binding rules → this file · playing, server setup, development setup and building → [README](README.md) · layout, mechanics, the rules the map must keep, engine behavior the map and its checks rely on, design decisions → [design](docs/DESIGN.md) · milestones → [ROADMAP](ROADMAP.md) · goals, steps and decisions of a milestone that needs a plan → `docs/plans/` · everything left to do, in-game checks, user decisions and hypotheses to confirm → [TODO](TODO.md) · changes a player notices → [CHANGELOG](CHANGELOG.md)
 
 How docs are written:
 

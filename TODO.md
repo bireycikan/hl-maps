@@ -10,6 +10,12 @@
 
 - [ ] Version of the first release (proposed: v0.1.0, a pre-release until the playtest passes).
 
+## Hypotheses
+
+- [ ] A multiplayer listen server prints `execing listenserver.cfg`, the sign the in-game checks use (setup below). Evidence: a single-player
+  start printed `execing spserver.cfg` (`qconsole.log`, 2026-12-13), and the game's `listenserver.cfg` says it runs on a listen server at
+  every level change. Confirmed or replaced by the first multiplayer run's `qconsole.log`.
+
 ## In-game checks
 
 Setup for every check: `build.ps1 -Install` has installed the map. Start Half-Life with the launch options `-console -dev -condebug`,
