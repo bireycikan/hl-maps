@@ -66,6 +66,9 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
 
 ## Engine behavior the checks rely on
 
+- The map is played in multiplayer only. With `maxplayers 1` the game runs in single player: the player starts without the HEV suit
+  (deathmatch gives it at every spawn, and the map has no `item_suit`), so there is no HUD, the number keys do not select weapons, the HEV
+  charger does nothing and a death loads the autosave. `maxplayers` changes only while no map is running.
 - A player spawns 1 unit above the spawn point, in the standing hull (32×32×72).
 - A weapon falls to the floor as a point. Ammo and items fall as a 32×32×16 box, which the engine moves in the crouching hull (32×32×36)
   centred 18 units up. An item that starts inside a wall is removed ("fell out of level").

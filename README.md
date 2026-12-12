@@ -12,11 +12,15 @@ The images in `previews/` are renders from the movement checker, not game screen
 
 1. Download `aphelion-<version>.zip` from the [releases](https://github.com/bireycikan/hl-maps/releases) and unzip it into the Half-Life
    folder (`...\Steam\steamapps\common\Half-Life`): it holds a `valve` folder that merges with the game's own.
-2. Start Half-Life with the launch option `-console`, then in the console:
+2. Start a server from the game's menu (Create Server, map `aphelion`), or start Half-Life with the launch option `-console` and type in
+   the console, in this order:
 
-       deathmatch 1
+       disconnect
        maxplayers 8
+       deathmatch 1
        map aphelion
+
+   With `maxplayers 1` the map runs in single player, without the HUD and without number-key weapon selection.
 
 ## On a server
 
