@@ -4,9 +4,9 @@ Goal: one project that builds any number of maps, all in C++. Shared code lives 
 
 ## Decisions (2026-12-13)
 
-- All code is C++23 (ISO/IEC 14882:2024, the latest published standard), built with CMake and Ninja from MSYS2's clang64 and split
-  into `.cpp` and `.h` files. Python goes. It ran the simple work fast enough, but its sky took 47 s on 8 cores against 3 s in C++,
-  and one language lets the generators and the checks share their code.
+- All code is C++ (C++23, ISO/IEC 14882:2024, the latest published standard), split into `.cpp` and `.h` files. Python goes. It ran
+  the simple work fast enough, but its sky took 47 s on 8 cores against 3 s in C++, and one language lets the generators and the checks
+  share their code.
 - The previews are rendered in every build with one sample a pixel and no indirect light: 2.7 s for all nine, nearly the same look as
   the old 5-minute settings. `-Previews` goes. They stay in git, in each map's folder.
 - Layout:
@@ -22,8 +22,6 @@ Goal: one project that builds any number of maps, all in C++. Shared code lives 
 Each step is one commit and passes the build before the next starts. Its check proves nothing changed: the outputs are byte for byte the
 same as before.
 
-3. **CMake and Ninja.** The C++ code as it is builds as C++23 with CMake and Ninja; `build.ps1` runs CMake instead of clang++. Check:
-   the sky and the movement report are the same.
 4. **Shared library and split.** The shared C++ goes into `lib/`; the sky, the movement checker and the preview renderer become
    separate, readable programs. Aphelion's sky goes into its map folder. Previews render in every build. Check: the sky and the movement
    report are the same.

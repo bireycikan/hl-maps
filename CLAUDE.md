@@ -27,7 +27,7 @@ Folders:
 - `previews/`: renders of the map made by the movement checker, not game screenshots.
 - `docs/`: docs beyond the root files (Docs).
 - `sdhlt/`: the SDHLT compilers, unzipped by the user. Not in git.
-- `build/`: the build: the generated map source and textures, intermediate files, the compiled checks, `aphelion.log`, the files for `dist/` until the checks pass, render frames, release zips. Not in git.
+- `build/`: the build: the generated map source and textures, intermediate files, the compiled C++ programs, `aphelion.log`, the files for `dist/` until the checks pass, render frames, release zips. Not in git.
 
 ## Critical rules
 
@@ -66,14 +66,13 @@ All from the repo root in PowerShell (or `powershell -ExecutionPolicy Bypass -Fi
 - Previews: `build.ps1 -Previews` (about 5 minutes).
 - Release zip: `build.ps1 -Package` on a commit tagged `vX.Y.Z` with nothing uncommitted builds and writes `build/aphelion-X.Y.Z.zip` from `dist/valve`.
 - BSP check alone: `py src/check_bsp.py <map.bsp> [<Half-Life valve folder>]`.
-- The C++ checks build with MSYS2's clang (`C:\msys64\clang64\bin`); `build.ps1` builds them when their source changed.
+- The C++ programs build with CMake and Ninja from MSYS2's clang64 (`C:\msys64\clang64\bin`); `build.ps1` builds what changed, and a warning stops the build.
 
 ## Testing
 
 Every step passes these gates:
 
 - `build.ps1` passes: the movement checks, a compile without a leak and the BSP checks.
-- The C++ checks build without warnings (`-Wall`).
 - The comments the diff adds keep the comment rule (Code rules).
 - A step that changes what players see (geometry, textures, light, sky) renders the previews again with `-Previews`.
 - What the change does in game is an in-game check in the TODO (critical rule 5).
@@ -84,7 +83,7 @@ The map follows how GoldSrc and the Half-Life SDK actually behave: Valve's Half-
 
 ## Code rules
 
-- Python 3 with the standard library only. C++17 built with MSYS2's clang, statically linked. PowerShell for the build. A new dependency or tool needs the user's approval.
+- Python 3 with the standard library only. C++23 built with CMake and Ninja from MSYS2's clang64, statically linked, `-Wall` warnings as errors. PowerShell for the build. A new dependency or tool needs the user's approval.
 - The generators write the same bytes on every run: a change in the generated `.map` or `.wad` comes only from a change in the generators.
 - Style: 4-space indents in Python and C++; the existing compact style of each file is kept.
-- **Comments:** none by default, in every file kind; names say what code does. Only a one-line *why* where code looks wrong or removable but exists for an engine or compiler constraint (e.g. a value a compiler needs that looks arbitrary), unless the [design](docs/DESIGN.md) (Rules that must hold) already gives it. Before every commit, `git diff HEAD -- '*.py' '*.cpp' '*.ps1' | grep -E '^\+\s*(#|//|/\*|<#)'` lists the comments the diff adds; delete each one that is not such a *why*.
+- **Comments:** none by default, in every file kind; names say what code does. Only a one-line *why* where code looks wrong or removable but exists for an engine or compiler constraint (e.g. a value a compiler needs that looks arbitrary), unless the [design](docs/DESIGN.md) (Rules that must hold) already gives it. Before every commit, `git diff HEAD -- '*.py' '*.cpp' '*.h' '*.ps1' '*CMakeLists.txt' | grep -E '^\+\s*(#|//|/\*|<#)'` lists the comments the diff adds; delete each one that is not such a *why*.

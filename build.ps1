@@ -41,11 +41,15 @@ function Find-Game {
     return ""
 }
 
-function Build-Cpp([string]$src, [string]$exe) {
-    $cxx = Join-Path $Clang "clang++.exe"
-    if (-not (Test-Path $cxx)) { throw "clang++ not found in $Clang (README, Setup)" }
-    if ((Test-Path $exe) -and (Get-Item $exe).LastWriteTime -gt (Get-Item $src).LastWriteTime) { return }
-    Run $cxx @("-O3", "-std=c++17", "-static", "-Wall", "-o", $exe, $src)
+function Build-Cpp {
+    foreach ($t in "cmake.exe", "ninja.exe", "clang++.exe") {
+        if (-not (Test-Path (Join-Path $Clang $t))) { throw "$t not found in $Clang (README, Setup)" }
+    }
+    $env:PATH = "$((Resolve-Path $Clang).Path);$env:PATH"
+    if (-not (Test-Path build\cpp\build.ninja)) {
+        Run "cmake.exe" @("-S", ".", "-B", "build\cpp", "-G", "Ninja", "-DCMAKE_CXX_COMPILER=clang++")
+    }
+    Run "cmake.exe" @("--build", "build\cpp")
 }
 
 function Save-Jpeg([string]$ppm, [string]$jpg) {
@@ -106,10 +110,9 @@ New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx
 
 Run $py @("-m", "hlmap", "textures", "aphelion", "build\aphelion.wad", "build\tex")
 Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.map")
-Build-Cpp src\check.cpp build\check.exe
-Run build\check.exe @("build\aphelion.map", "build\tex")
-Build-Cpp src\sky.cpp build\sky.exe
-Run build\sky.exe @("build\valve\gfx\env\aphelion")
+Build-Cpp
+Run build\cpp\check.exe @("build\aphelion.map", "build\tex")
+Run build\cpp\sky.exe @("build\valve\gfx\env\aphelion")
 Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\
 
 $csg = Get-Tool "sdHLCSG"; $bsp = Get-Tool "sdHLBSP"; $vis = Get-Tool "sdHLVIS"; $rad = Get-Tool "sdHLRAD"
@@ -136,7 +139,7 @@ Copy-Item build\valve dist\valve -Recurse
 
 if ($Previews) {
     New-Item -ItemType Directory -Force build\previews, previews | Out-Null
-    Run build\check.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews", "800", "4", "12")
+    Run build\cpp\check.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews", "800", "4", "12")
     Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "previews\$($_.BaseName).jpg" }
 }
 

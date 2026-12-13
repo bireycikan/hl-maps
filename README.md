@@ -35,8 +35,8 @@ The images in `previews/` are renders from the movement checker, not game screen
 Windows only. The project is built, checked and played on Windows.
 
 - **Python 3** from [python.org](https://www.python.org/downloads/), with the `py` launcher. No packages.
-- **MSYS2** in `C:\msys64` from [msys2.org](https://www.msys2.org/), with clang for the checks written in C++: in the MSYS2 shell,
-  `pacman -S mingw-w64-clang-x86_64-clang`.
+- **MSYS2** in `C:\msys64` from [msys2.org](https://www.msys2.org/), with clang, CMake and Ninja for the checks written in C++: in the MSYS2
+  shell, `pacman -S mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja`.
 - **SDHLT 1.3.1**, the map compilers: unzip `sdhlt-v1.3.1.zip` from its
   [release](https://github.com/seedee/SDHLT/releases/tag/v1.3.1) into `sdhlt\` in the repo, so that
   `sdhlt\sdhlt-v1.3.1\tools\Win64\sdHLCSG_x64.exe` exists.
@@ -60,7 +60,7 @@ Options:
 - `-Previews`: renders `previews\` again (about 5 minutes).
 - `-Package`: builds and writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is
   uncommitted.
-- `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, clang and Half-Life are when they are not in the default places.
+- `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, MSYS2's clang64 tools and Half-Life are when they are not in the default places.
 
 The build log is `build\aphelion.log`.
 
