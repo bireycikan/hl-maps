@@ -12,6 +12,7 @@
 namespace {
 
 constexpr double cell = 16, bucket = 64, step_height = 18, crouch_lift = 18;
+constexpr int longest_fall = 500;
 constexpr double gravity = 800, jump_speed = 268.3, air_speed = 30, tick = .02;
 constexpr Vec half_size{15.9, 15.9, 18};
 
@@ -96,7 +97,7 @@ private:
     }
 
     void fly(Vec o, Vec v, std::vector<Vec>& out) const {
-        while (o.z > world.bottom()) {
+        for (int i = 0; i < longest_fall && o.z > world.bottom(); i++) {
             double rise = (v.z - gravity * tick / 2) * tick;
             v.z -= gravity * tick;
             Trace t = world.trace(o, o + Vec{0, 0, rise});
@@ -105,6 +106,10 @@ private:
                 if (rise <= 0 && t.normal.z >= .7) {
                     land(o, out);
                     return;
+                }
+                if (rise <= 0) {
+                    Vec left{0, 0, rise * (1 - t.fraction)};
+                    o = world.trace(o, o + left - t.normal * (dot(left, t.normal) - .1)).end;
                 }
                 v.z = std::min(v.z, 0.);
             }
@@ -127,13 +132,15 @@ private:
 struct Places {
     std::vector<Vec> origins;
     std::vector<std::vector<int>> next;
+    std::vector<int> came_from;
 
-    int add(Vec o) {
+    int add(Vec o, int from) {
         std::vector<int>& column = columns[{(int)std::lround(o.x / cell), (int)std::lround(o.y / cell)}];
         for (int i : column)
             if (std::fabs(origins[i].z - o.z) < 2) return i;
         column.push_back(origins.size());
         origins.push_back(o);
+        came_from.push_back(from);
         return origins.size() - 1;
     }
 
@@ -144,7 +151,7 @@ private:
 Places flood(const CrouchWorld& world, const std::vector<Vec>& starts) {
     Places places;
     for (Vec o : starts)
-        if (!world.stuck(o)) places.add(o);
+        if (!world.stuck(o)) places.add(o, -1);
     Mover mover(world);
     for (size_t from = 0; from < places.origins.size();) {
         size_t to = places.origins.size();
@@ -157,9 +164,9 @@ Places flood(const CrouchWorld& world, const std::vector<Vec>& starts) {
                 while ((i = index++) < found.size()) found[i] = mover.moves(places.origins[from + i]);
             });
         for (auto& w : workers) w.join();
-        for (auto& list : found) {
+        for (size_t i = 0; i < found.size(); i++) {
             std::vector<int> next;
-            for (Vec o : list) next.push_back(places.add(o));
+            for (Vec o : found[i]) next.push_back(places.add(o, from + i));
             std::sort(next.begin(), next.end());
             next.erase(std::unique(next.begin(), next.end()), next.end());
             places.next.push_back(next);
@@ -197,6 +204,18 @@ bool inside(Vec o, const ClosedPlace& place) {
 
 std::string at(Vec o) { return std::format("{:.0f} {:.0f} {:.0f}", o.x, o.y, feet(o)); }
 
+std::string way_to(const Places& places, int i) {
+    std::string way = at(places.origins[i]);
+    const int jumps_shown = 5;
+    for (int shown = 0; shown < jumps_shown && places.came_from[i] >= 0; i = places.came_from[i]) {
+        Vec here = places.origins[i], before = places.origins[places.came_from[i]];
+        if (std::fabs(here.z - before.z) <= step_height && std::hypot(here.x - before.x, here.y - before.y) < 2 * cell) continue;
+        way += " < " + at(before);
+        shown++;
+    }
+    return way;
+}
+
 }
 
 void check_reach(const MapData& map, const std::vector<ClosedPlace>& closed) {
@@ -215,7 +234,7 @@ void check_reach(const MapData& map, const std::vector<ClosedPlace>& closed) {
         auto reached = std::find_if(from_spawns.origins.begin(), from_spawns.origins.end(), [&](Vec o) { return inside(o, place); });
         bool ok = reached == from_spawns.origins.end();
         std::printf("  closed: %-44s %s\n", place.name.c_str(), ok ? "ok" : "FAIL");
-        if (!ok) report_error(place.name + " is reached at " + at(*reached));
+        if (!ok) report_error(place.name + " is reached: " + way_to(from_spawns, reached - from_spawns.origins.begin()));
     }
 
     Places with_open = flood(switched, spawns);
