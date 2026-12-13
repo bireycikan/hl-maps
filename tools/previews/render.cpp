@@ -13,6 +13,12 @@ static double next_random(unsigned& s) {
     return s / 4294967296.;
 }
 
+static Vec outdoor_light(const std::string& value) {
+    double r = 0, g = 0, b = 0, i = 0;
+    std::sscanf(value.c_str(), "%lf %lf %lf %lf", &r, &g, &b, &i);
+    return Vec{r, g, b} * (i / 255 / 130);
+}
+
 static bool translucent_entity(const Entity& e) {
     std::string c = e.cls();
     return c == "func_wall_toggle" || c == "func_illusionary" || (c == "func_wall" && e.get("rendermode") == "2");
@@ -40,7 +46,8 @@ Renderer::Renderer(const MapData& map, const Skybox& sky, const std::set<std::st
             pitch = -std::atof(e.get("pitch").c_str());
             double y = yaw * std::numbers::pi / 180, p = pitch * std::numbers::pi / 180;
             sun_dir = Vec{-std::cos(y) * std::cos(p), -std::sin(y) * std::cos(p), std::sin(p)};
-            sun_color = Vec{.80, .86, 1} * 1.15;
+            sun_color = outdoor_light(e.get("_light"));
+            sky_color = outdoor_light(e.get("_diffuse_light"));
         }
     }
 }
@@ -182,40 +189,59 @@ Vec Renderer::direct(Vec p, Vec n) const {
     return r;
 }
 
-Vec Renderer::shade(Vec o, Vec d) const {
+Vec Renderer::skylight(Vec p, Vec n, unsigned& seed) const {
+    const int rays = 16;
+    int open = 0;
+    for (int i = 0; i < rays; i++) {
+        double z = 1 - 2 * (i + next_random(seed)) / rays, a = 2 * std::numbers::pi * next_random(seed), r = std::sqrt(1 - z * z);
+        Vec d = nrm(n * 1.001 + Vec{r * std::cos(a), r * std::sin(a), z});
+        Hit h;
+        cast(p, d, h, false, .1);
+        open += h.brush < 0 || map.brushes[h.brush].sky;
+    }
+    return sky_color * ((double)open / rays);
+}
+
+Vec Renderer::lit(const Side& s, Vec p, unsigned& seed) const {
+    Vec t = texel(s, p);
+    if (emissive(s.tex)) return t * 1.05;
+    Vec l = direct(p, s.n) + skylight(p, s.n, seed) + Vec{.012, .014, .02};
+    Vec x = mul(mul(t, t), l) * 2.6;
+    return {std::sqrt(std::min(1., x.x)), std::sqrt(std::min(1., x.y)), std::sqrt(std::min(1., x.z))};
+}
+
+Vec Renderer::shade(Vec o, Vec d, unsigned& seed) const {
     Hit h;
     cast(o, d, h, false, .01);
     Vec c;
     if (h.brush < 0 || map.brushes[h.brush].sky || map.brushes[h.brush].sides[h.side].tex == "sky") c = sky.sample(d);
     else {
         const Side& s = map.brushes[h.brush].sides[h.side];
-        Vec p = o + d * h.t + s.n * .2;
-        Vec t = texel(s, p);
-        Vec t2 = mul(t, t);
-        if (emissive(s.tex)) c = t * 1.05;
-        else {
-            Vec l = direct(p, s.n);
-            l = l + Vec{.012, .014, .02};
-            Vec x = mul(t2, l) * 2.6;
-            c = {std::sqrt(std::min(1., x.x)), std::sqrt(std::min(1., x.y)), std::sqrt(std::min(1., x.z))};
-        }
+        c = lit(s, o + d * h.t + s.n * .2, seed);
     }
-    Vec from = o;
     double tmin = .01;
-    for (int i = 0; i < 6; i++) {
+    std::vector<Hit> layers;
+    while (true) {
         Hit q;
         q.t = h.t;
-        cast(from, d, q, true, tmin);
+        cast(o, d, q, true, tmin);
         if (q.brush < 0) break;
-        const Side& s = map.brushes[q.brush].sides[q.side];
-        const Entity& e = map.ents[map.brushes[q.brush].ent];
-        bool shown = e.cls() != "func_wall_toggle" || ((e.get("spawnflags") == "1") == breach);
-        if (shown) {
-            Vec t = texel(s, from + d * q.t);
-            double a = std::atof(e.get("renderamt").c_str()) / 255;
-            c = e.get("rendermode") == "5" ? c + t * a : c * (1 - a) + t * a;
-        }
+        layers.push_back(q);
         tmin = q.t + .5;
+    }
+    for (auto q = layers.rbegin(); q != layers.rend(); ++q) {
+        const Side& s = map.brushes[q->brush].sides[q->side];
+        const Entity& e = map.ents[map.brushes[q->brush].ent];
+        bool shown = e.cls() != "func_wall_toggle" || ((e.get("spawnflags") == "1") == breach);
+        if (!shown) continue;
+        Vec p = o + d * q->t;
+        if (std::atoi(e.get("rendermode").c_str()) == 0) {
+            c = lit(s, p + s.n * .2, seed);
+            continue;
+        }
+        Vec t = texel(s, p);
+        double a = std::atof(e.get("renderamt").c_str()) / 255;
+        c = e.get("rendermode") == "5" ? c + t * a : c * (1 - a) + t * a;
     }
     return c;
 }
@@ -237,7 +263,7 @@ void Renderer::render(const std::string& path, const Camera& cam, int W, int HH)
                 for (int x = 0; x < W; x++) {
                     unsigned s = (y * 7919 + x * 104729 + 1) | 1;
                     double X = ((x + next_random(s)) / W * 2 - 1) * k, Y = (1 - (y + next_random(s)) / HH * 2) * k * HH / W;
-                    Vec q = shade(cam.eye, nrm(f + r * X + u * Y));
+                    Vec q = shade(cam.eye, nrm(f + r * X + u * Y), s);
                     Vec c = Vec{} + Vec{std::min(q.x, 1.), std::min(q.y, 1.), std::min(q.z, 1.)};
                     c = c * 255.;
                     for (int i = 0; i < 3; i++) im.rgb[(y * W + x) * 3 + i] = (unsigned char)std::clamp(c[i], 0., 255.);

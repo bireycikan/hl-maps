@@ -49,7 +49,7 @@ is `<map>`.
   the compiled hulls, the light at every spawn and probe, the sky faces and, read from the game folder, every sound and sprite. Alone:
   `build\cpp\check_bsp.exe <map.bsp> <probes.txt> [<Half-Life valve folder>]`.
 - **Preview renderer:** draws the previews from the generated `.map`, its textures and the sky. Its light is an estimate from the `light`
-  entities and the sun, not the game's lightmaps: the previews show layout and textures, not in-game light.
+  entities, the sun and the open sky, not the game's lightmaps: the previews show layout and textures, not in-game light.
 
 ## Data files
 
