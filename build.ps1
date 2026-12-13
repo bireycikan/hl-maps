@@ -107,9 +107,9 @@ $tag = if ($Package) { Get-ReleaseTag } else { "" }
 foreach ($d in "build\valve", "build\tex") { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx\env | Out-Null
 
-Run $py @("-m", "hlmap", "textures", "aphelion", "build\aphelion.wad", "build\tex")
-Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.map")
 Build-Cpp
+Run build\cpp\aphelion.exe @("textures", "build\aphelion.wad", "build\tex")
+Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.wad", "build\aphelion.map")
 Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex")
 Run build\cpp\aphelion.exe @("sky", "build\valve\gfx\env\aphelion")
 Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\

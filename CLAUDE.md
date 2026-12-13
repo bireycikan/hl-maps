@@ -20,9 +20,9 @@ aphelion: a Half-Life (GoldSrc) Deathmatch map for the user and their friends, g
 
 Folders:
 
-- `hlmap/`: the generators' code shared by every map: geometry, the room carver, the `.map` writer, texture drawing and the WAD writer.
+- `hlmap/`: the Python map generator code shared by every map: geometry, the room carver, the `.map` writer.
 - `maps/aphelion/`: one map: its layout and entities, its textures, its sky, and the hand-written files that go into the game with it (download list and description).
-- `lib/`: the C++ code every map and tool shares: vectors, noise, image files, the `.map` reader, player-hull traces, the sky box.
+- `lib/`: the C++ code every map and tool shares: vectors, noise, random numbers, image files, texture drawing, the WAD writer, the `.map` reader, player-hull traces, the sky box.
 - `tools/`: the C++ helper programs: the movement checker and the preview renderer.
 - `src/`: the BSP checker.
 - `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.

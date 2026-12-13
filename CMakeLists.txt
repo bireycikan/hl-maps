@@ -12,12 +12,14 @@ add_compile_options(-Wall -Werror)
 add_link_options(-static)
 
 add_library(hlmap STATIC
+    lib/canvas.cpp
     lib/image.cpp
     lib/mapfile.cpp
     lib/noise.cpp
     lib/report.cpp
     lib/skybox.cpp
-    lib/trace.cpp)
+    lib/trace.cpp
+    lib/wad.cpp)
 target_include_directories(hlmap PUBLIC lib)
 
 add_executable(check_movement

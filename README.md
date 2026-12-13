@@ -65,7 +65,7 @@ The build log is `build\aphelion.log`.
 
 ## Files
 
-- `hlmap/`: the generator code every map shares.
+- `hlmap/`: the map generator code every map shares.
 - `maps/aphelion/`: the map: its layout, entities and textures, its download list and description.
 - `lib/`, `tools/`: the C++ code every map shares and the helper programs (movement checker, preview renderer).
 - `src/`: the BSP checker.

@@ -1,19 +1,23 @@
-import importlib, sys
-from . import geometry, wad
+import importlib, struct, sys
+from . import geometry
 
-def main(command, name, *out):
-    textures = importlib.import_module(f'maps.{name}.textures').textures()
-    if command == 'textures':
-        size = wad.write_wad(textures, out[0], out[1])
-        print(f'{len(textures)} textures, {size / 1024:.0f} KiB ->', out[0])
-    elif command == 'map':
-        geometry.TEXSIZE.update({n: (t.w, t.h) for n, t in textures.items()})
-        m = importlib.import_module(f'maps.{name}.layout').build()
-        m.write(out[0])
-        print(f'{len(m.world)} world brushes, {len(m.ents)} entities ->', out[0])
-    else:
-        sys.exit(f'unknown command {command}: textures or map')
+def texture_sizes(wad_path):
+    data = open(wad_path, 'rb').read()
+    count, directory = struct.unpack_from('<ii', data, 4)
+    sizes = {}
+    for i in range(count):
+        pos = struct.unpack_from('<i', data, directory + 32 * i)[0]
+        name = data[directory + 32 * i + 16:directory + 32 * i + 32].split(b'\0')[0].decode()
+        sizes[name] = struct.unpack_from('<II', data, pos + 16)
+    return sizes
+
+def main(command, name, wad_path, map_path):
+    if command != 'map': sys.exit(f'unknown command {command}: map')
+    geometry.TEXSIZE.update(texture_sizes(wad_path))
+    m = importlib.import_module(f'maps.{name}.layout').build()
+    m.write(map_path)
+    print(f'{len(m.world)} world brushes, {len(m.ents)} entities ->', map_path)
 
 if __name__ == '__main__':
-    if len(sys.argv) < 4: sys.exit('usage: py -m hlmap textures <map> <out.wad> <texture folder> | map <map> <out.map>')
+    if len(sys.argv) != 5: sys.exit('usage: py -m hlmap map <map> <textures.wad> <out.map>')
     main(*sys.argv[1:])
