@@ -109,7 +109,7 @@ New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx
 
 Build-Cpp
 Run build\cpp\aphelion.exe @("textures", "build\aphelion.wad", "build\tex")
-Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.wad", "build\aphelion.map")
+Run build\cpp\aphelion.exe @("map", "build\aphelion.map")
 Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex")
 Run build\cpp\aphelion.exe @("sky", "build\valve\gfx\env\aphelion")
 Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\

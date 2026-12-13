@@ -13,7 +13,10 @@ add_link_options(-static)
 
 add_library(hlmap STATIC
     lib/canvas.cpp
+    lib/carver.cpp
+    lib/geometry.cpp
     lib/image.cpp
+    lib/map_writer.cpp
     lib/mapfile.cpp
     lib/noise.cpp
     lib/report.cpp

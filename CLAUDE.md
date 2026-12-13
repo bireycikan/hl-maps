@@ -20,11 +20,10 @@ aphelion: a Half-Life (GoldSrc) Deathmatch map for the user and their friends, g
 
 Folders:
 
-- `hlmap/`: the Python map generator code shared by every map: geometry, the room carver, the `.map` writer.
-- `maps/aphelion/`: one map: its layout and entities, its textures, its sky, and the hand-written files that go into the game with it (download list and description).
-- `lib/`: the C++ code every map and tool shares: vectors, noise, random numbers, image files, texture drawing, the WAD writer, the `.map` reader, player-hull traces, the sky box.
+- `maps/aphelion/`: one map, in C++: its layout and entities, its textures, its sky; and the hand-written files that go into the game with it (download list and description).
+- `lib/`: the C++ code every map and tool shares: vectors, geometry, the room carver, the `.map` writer and reader, noise, random numbers, image files, texture drawing, the WAD writer, player-hull traces, the sky box.
 - `tools/`: the C++ helper programs: the movement checker and the preview renderer.
-- `src/`: the BSP checker.
+- `src/`: the BSP checker, in Python.
 - `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
 - `previews/`: renders of the map made by the preview renderer, not game screenshots.
 - `docs/`: docs beyond the root files (Docs).
@@ -83,7 +82,7 @@ The map follows how GoldSrc and the Half-Life SDK actually behave: Valve's Half-
 
 ## Code rules
 
-- Python 3 with the standard library only. C++23 built with CMake and Ninja from MSYS2's clang64, statically linked, `-Wall` warnings as errors. PowerShell for the build. A new dependency or tool needs the user's approval.
+- C++23 built with CMake and Ninja from MSYS2's clang64, statically linked, `-Wall` warnings as errors. The BSP checker: Python 3 with the standard library only. PowerShell for the build. A new dependency or tool needs the user's approval.
 - The generators write the same bytes on every run: a change in the generated `.map` or `.wad` comes only from a change in the generators.
 - Style: 4-space indents in Python and C++; the existing compact style of each file is kept.
 - **Comments:** none by default, in every file kind; names say what code does. Only a one-line *why* where code looks wrong or removable but exists for an engine or compiler constraint (e.g. a value a compiler needs that looks arbitrary), unless the [design](docs/DESIGN.md) (Rules that must hold) already gives it. Before every commit, `git diff HEAD -- '*.py' '*.cpp' '*.h' '*.ps1' '*CMakeLists.txt' | grep -E '^\+\s*(#|//|/\*|<#)' | grep -vE '^\+\s*#(include|pragma)'` lists the comments the diff adds; delete each one that is not such a *why*.

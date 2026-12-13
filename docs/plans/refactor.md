@@ -21,8 +21,6 @@ Goal: one project that builds any number of maps, all in C++. Shared code lives 
 Each step is one commit and passes the build before the next starts. Code moved from Python is written as plain C++, not made to
 copy Python's behavior: its check is that the build's checks pass and the textures, the map and the previews look and work as before.
 
-6. **Map generator in C++.** Geometry, the room carver and the `.map` writer go into `lib/`, aphelion's layout into its folder. Check: the
-   same brushes and entities.
 7. **BSP checker in C++.** It moves into `tools/` and reads the game install only. Check: the same report.
 8. **Map data out of the code.** The routes, cameras and light probes are read from data files in the map folder; the previews are
    written into `maps/aphelion/previews/`; the preview renderer stops naming aphelion's button texture. Check: the same outputs.

@@ -65,9 +65,8 @@ The build log is `build\aphelion.log`.
 
 ## Files
 
-- `hlmap/`: the map generator code every map shares.
-- `maps/aphelion/`: the map: its layout, entities and textures, its download list and description.
-- `lib/`, `tools/`: the C++ code every map shares and the helper programs (movement checker, preview renderer).
+- `maps/aphelion/`: the map: its layout, entities, textures and sky, its download list and description.
+- `lib/`, `tools/`: the C++ code every map shares (generators and readers) and the helper programs (movement checker, preview renderer).
 - `src/`: the BSP checker.
 - `previews/`: renders of the map.
 - `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
