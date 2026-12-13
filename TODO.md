@@ -19,8 +19,8 @@
 
 ## In-game checks: aphelion
 
-Setup for every check: the last build is copied into the game ([README](README.md), Building); the copy there now is from before the
-refactor. Start Half-Life with the launch options `-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`,
+Setup for every check: the last build is copied into the game ([README](README.md), Building).
+Start Half-Life with the launch options `-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`,
 `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this order. The map runs in multiplayer when the HUD shows health and armour and the console printed
 `execing listenserver.cfg`; with `execing spserver.cfg` it runs in single player and the checks do not count. Answer each check in words.
 
