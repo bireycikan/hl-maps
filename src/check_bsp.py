@@ -191,7 +191,6 @@ def lighting(b):
     for n in dark: err(f'{n} is close to pitch black')
 
 def resources(b, game):
-    
     need = set()
     for e in b.ents:
         c = e['classname']
@@ -201,14 +200,13 @@ def resources(b, game):
         for k in ('noise', 'noise1', 'noise2', 'noise3'):
             if k in e and '.' in e[k]: need.add('sound/' + e[k])
     sky = next(e for e in b.ents if e['classname'] == 'worldspawn').get('skyname')
-    where = [game, os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), '..'),
-             os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist', 'valve')]
+    valve = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), '..')
     miss = []
     for f in sorted(need):
         if not os.path.isfile(os.path.join(game, f)): miss.append(f)
     for s in 'up dn lf rt ft bk'.split():
         f = f'gfx/env/{sky}{s}.tga'
-        if not any(os.path.isfile(os.path.join(w, f)) for w in where): miss.append(f)
+        if not os.path.isfile(os.path.join(valve, f)): miss.append(f)
     print(f'resources: {len(need)} files + 6 sky faces', 'found' if not miss else '')
     for f in miss: err(f'missing file {f}')
 

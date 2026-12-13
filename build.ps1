@@ -1,7 +1,5 @@
 param(
-    [switch]$Install,
     [switch]$Previews,
-    [switch]$Sky,
     [switch]$Package,
     [string]$Tools = "sdhlt\sdhlt-v1.3.1\tools\Win64",
     [string]$Clang = "C:\msys64\clang64\bin",
@@ -78,56 +76,14 @@ public static class PpmToJpeg {
     [PpmToJpeg]::Convert((Resolve-Path $ppm).Path, (Join-Path (Resolve-Path (Split-Path $jpg)).Path (Split-Path $jpg -Leaf)))
 }
 
-function Get-ServerProcess([int]$port) {
-    @(Get-CimInstance Win32_Process -Filter "Name='hlds.exe'" | Where-Object { $_.CommandLine -match "-port $port\b" })
-}
-
-function Stop-Server([int]$port) {
-    foreach ($q in Get-ServerProcess $port) {
-        try { Stop-Process -Id $q.ProcessId -Force -ErrorAction Stop } catch {}
-    }
-    $deadline = (Get-Date).AddSeconds(30)
-    while ((Get-ServerProcess $port).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
-    if ((Get-ServerProcess $port).Count) { throw "The game server on port $port did not stop" }
-}
-
-function Test-ServerLoad([string]$valve) {
-    $root = Split-Path $valve
-    $log = Join-Path $root "qconsole.log"
-    $saved = if (Test-Path $log) { [System.IO.File]::ReadAllBytes($log) } else { $null }
-    $lines = @()
-    try {
-        Remove-Item $log -ErrorAction SilentlyContinue
-        $port = Get-Random -Minimum 27200 -Maximum 27900
-        Start-Process (Join-Path $root "hlds.exe") -WorkingDirectory $root -WindowStyle Minimized -ArgumentList `
-            "-console -game valve -condebug -port $port +sv_lan 1 +developer 2 +maxplayers 8 +deathmatch 1 +map aphelion"
-        try {
-            $deadline = (Get-Date).AddSeconds(60)
-            while ((Get-Date) -lt $deadline) {
-                Start-Sleep -Milliseconds 500
-                if ((Test-Path $log) -and (Select-String -Path $log -Pattern "entities inhibited|FATAL ERROR" -Quiet)) { break }
-            }
-        } finally { Stop-Server $port }
-        if (-not (Test-Path $log)) { throw "The game server wrote no log" }
-        $lines = Get-Content $log
-    } finally {
-        if ($null -ne $saved) { [System.IO.File]::WriteAllBytes($log, $saved) } else { Remove-Item $log -ErrorAction SilentlyContinue }
-    }
-    $harmless = "failed to locate sequence file|room_type not found|exec maps/aphelion_load\.cfg|exec listip\.cfg|exec banned\.cfg|Can't init info_texlights"
-    $bad = @($lines | Where-Object { $_ -match "error|fell out|can't|couldn't|missing|not found|bad |overflow" -and $_ -notmatch $harmless })
-    if (-not ($lines -match "entities inhibited")) { $bad += "the map did not finish loading" }
-    if ($bad.Count) { $bad | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }; throw "The game server reported problems loading aphelion" }
-    Write-Host "Game server: aphelion loads without errors" -ForegroundColor Green
-}
-
-function New-ReleaseZip {
+function Get-ReleaseTag {
     $tag = @(& git tag --points-at HEAD) -match '^v\d+\.\d+\.\d+$' | Select-Object -First 1
     if (-not $tag) { throw "HEAD has no vX.Y.Z tag: a release zip is made from its tag" }
     if (& git status --porcelain) { throw "The working tree has changes: a release zip is made from a clean tag" }
-    $check = @("src\check_bsp.py", "dist\valve\maps\aphelion.bsp")
-    if ($Game) { $check += $Game }
-    Run $py $check
-    New-Item -ItemType Directory -Force build | Out-Null
+    return $tag
+}
+
+function New-ReleaseZip([string]$tag) {
     $zip = Join-Path (Resolve-Path build).Path "aphelion-$($tag.Substring(1)).zip"
     Remove-Item $zip -ErrorAction SilentlyContinue
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -144,19 +100,17 @@ function New-ReleaseZip {
 
 $py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
 if (-not $Game) { $Game = Find-Game }
-if ($Package) { New-ReleaseZip; exit 0 }
-New-Item -ItemType Directory -Force build\tex, dist\valve\maps, dist\valve\gfx\env | Out-Null
+$tag = if ($Package) { Get-ReleaseTag } else { "" }
+if (Test-Path build\valve) { Remove-Item build\valve -Recurse -Force }
+New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx\env | Out-Null
 
 Run $py @("src\textures.py", "build\aphelion.wad", "build\tex")
 Run $py @("src\build_map.py", "build\aphelion.map")
-Copy-Item build\aphelion.map, build\aphelion.wad . -Force
 Build-Cpp src\check.cpp build\check.exe
 Run build\check.exe @("build\aphelion.map", "build\tex")
-
-if ($Sky) {
-    Build-Cpp src\sky.cpp build\sky.exe
-    Run build\sky.exe @("dist\valve\gfx\env\aphelion")
-}
+Build-Cpp src\sky.cpp build\sky.exe
+Run build\sky.exe @("build\valve\gfx\env\aphelion")
+Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\
 
 $csg = Get-Tool "sdHLCSG"; $bsp = Get-Tool "sdHLBSP"; $vis = Get-Tool "sdHLVIS"; $rad = Get-Tool "sdHLRAD"
 Push-Location build
@@ -172,20 +126,20 @@ try {
     if (-not (Test-Path aphelion.bsp)) { throw "aphelion.bsp was not produced, see build\aphelion.log" }
 } finally { Pop-Location }
 
-$check = @("src\check_bsp.py", "build\aphelion.bsp")
+Copy-Item build\aphelion.bsp build\valve\maps\
+$check = @("src\check_bsp.py", "build\valve\maps\aphelion.bsp")
 if ($Game) { $check += $Game } else { Write-Host "Half-Life not found: sounds and sprites are not checked." -ForegroundColor Yellow }
 Run $py $check
-Copy-Item build\aphelion.bsp dist\valve\maps\ -Force
+if (Test-Path dist) { Remove-Item dist -Recurse -Force }
+New-Item -ItemType Directory -Force dist | Out-Null
+Copy-Item build\valve dist\valve -Recurse
 
 if ($Previews) {
     New-Item -ItemType Directory -Force build\previews, previews | Out-Null
-    Run build\check.exe @("build\aphelion.map", "build\tex", "dist\valve\gfx\env\aphelion", "build\previews", "800", "4", "12")
+    Run build\check.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews", "800", "4", "12")
     Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "previews\$($_.BaseName).jpg" }
 }
 
-if ($Install) {
-    if (-not $Game) { throw "Half-Life not found, give its valve folder with -Game" }
-    Copy-Item dist\valve\* $Game -Recurse -Force
-    Write-Host "Installed into $Game" -ForegroundColor Green
-    Test-ServerLoad $Game
-}
+if ($Package) { New-ReleaseZip $tag }
+$target = if ($Game) { $Game } else { "the Half-Life folder's valve folder" }
+Write-Host "To play: copy everything in dist\valve into $target" -ForegroundColor Green

@@ -73,10 +73,6 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
 - A weapon falls to the floor as a point. Ammo and items fall as a 32×32×16 box, which the engine moves in the crouching hull (32×32×36)
   centred 18 units up. An item that starts inside a wall is removed ("fell out of level").
 - A model is lit with the floor lightmap straight below it (style 0). The alarm lights keep their own lightmaps, black where they do not reach.
-- The dedicated server prints the load lines (`0 entities inhibited` and the precache list) only with `developer` set.
-- `hlds.exe` started directly starts itself again as a child process with the same command line, and the first process exits at once. A
-  stopped server stays in the process list for several seconds.
-- The dedicated server and the game write the same `qconsole.log` in the Half-Life folder.
 - `Can't init info_texlights` in the console is harmless: `info_texlights` sets the light of glowing textures at compile time and the game skips it.
 - The compiler warns that five entities overlap more than 48 leaves (railings, the breach push and damage volumes, two gravity volumes). The
   engine then uses a simpler visibility test for them; harmless.
@@ -87,9 +83,8 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
   (friction, air control, step-up, gravity, the trigger volumes). It walks the lifts, the stairs, the EVA jumps and the low-gravity route, checks
   spawns and pickups and every target link. It also ray-traces the images in `previews/`: they are renders, not game screenshots.
 - **BSP checker:** reads the compiled `.bsp` the way the engine does: engine limits, embedded textures, links, spawns and pickups against the
-  compiled hulls, the light level at every spawn and room, and with the game folder every sound, sprite and sky face.
-- **Server load test:** loads the installed map on the game's own dedicated server and reads its console log. It finds the server by the
-  port in its command line, waits until it has stopped, and puts back the `qconsole.log` that was there before.
+  compiled hulls, the light level at every spawn and room, every sky face beside the map and, read from the game folder, every sound and
+  sprite.
 
 ## Design decisions
 

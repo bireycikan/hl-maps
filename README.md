@@ -48,29 +48,27 @@ In the repo folder:
 
     powershell -ExecutionPolicy Bypass -File build.ps1
 
-This generates the textures and the map, runs the movement checks, compiles the map, checks the compiled `.bsp`
-and copies it to `dist\valve\maps\`. Any failed check stops the build before `dist\` changes.
+This generates the textures, the sky and the map, runs the movement checks, compiles the map, checks the compiled `.bsp`
+and writes `dist\valve`. Any failed check stops the build before `dist\` changes. The build reads the Half-Life folder to check the
+game's sounds and sprites the map uses, and writes nothing there.
+
+To play the build, copy everything in `dist\valve` into the game's `valve` folder (`...\Steam\steamapps\common\Half-Life\valve`),
+then start the map as in Playing.
 
 Options:
 
-- `-Install`: copies `dist\valve` into the game's `valve` folder, then loads the map on the game's dedicated server and fails on any
-  error in its console.
 - `-Previews`: renders `previews\` again (about 5 minutes).
-- `-Sky`: generates the sky in `dist\valve\gfx\env\` again.
-- `-Package`: writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is uncommitted. It
-  does not build.
+- `-Package`: builds and writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is
+  uncommitted.
 - `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, clang and Half-Life are when they are not in the default places.
 
 The build log is `build\aphelion.log`.
 
-The compilers do not give the same bytes twice. When the map did not change, `git checkout dist/valve/maps/aphelion.bsp` drops the
-rebuilt `.bsp`.
-
 ## Files
 
 - `src/`: the generators of the textures, the map and the sky, and the checks.
-- `aphelion.map`, `aphelion.wad`: the generated map source (Valve 220) and its textures. They open in J.A.C.K. or TrenchBroom, but
-  the build writes over them, so lasting changes go into the generators.
-- `dist/valve/`: what goes into the game's or the server's `valve` folder.
+- `maps/aphelion/`: the map's download list and description.
 - `previews/`: renders of the map.
-- `sdhlt/`, `build/`: the compilers and the build output. Not in git.
+- `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
+- `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.
+- `sdhlt/`: the compilers. Not in git.

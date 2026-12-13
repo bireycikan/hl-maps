@@ -18,11 +18,11 @@
 
 ## In-game checks
 
-Setup for every check: `build.ps1 -Install` has installed the map. Start Half-Life with the launch options `-console -dev -condebug`,
-then in the console `disconnect`, `maxplayers 8`, `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this order. The map runs in multiplayer
-when the HUD shows health and armour and the console printed `execing listenserver.cfg`; with `execing spserver.cfg` it runs in single
-player (DESIGN, Engine behavior) and the checks do not count. After a run, Claude reads `qconsole.log` in the Half-Life folder. Answer
-each check in words.
+Setup for every check: `build.ps1` has run and `dist\valve` is copied into the game (README, Building). Start Half-Life with the launch
+options `-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`, `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this
+order. The map runs in multiplayer when the HUD shows health and armour and the console printed `execing listenserver.cfg`; with
+`execing spserver.cfg` it runs in single player (DESIGN, Engine behavior) and the checks do not count. After a run, Claude reads
+`qconsole.log` in the Half-Life folder. Answer each check in words.
 
 - [ ] Loading and sky: the map loads, the console shows no missing sound, sprite or model, and the sky (stars, a nebula band, a broken moon,
   a sun) shows from the reactor bay, the upper deck skylight and the EVA without seams between its faces.

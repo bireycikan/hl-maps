@@ -19,9 +19,9 @@ Run this at the end of a session, before I switch to a new one. The goal: a new 
    - `CHANGELOG.md` (`[Unreleased]`): changes a player would notice.
    - `CLAUDE.md`: new or changed binding rules (folders, critical rules, commands, gates).
    - `README.md`: playing, server setup, development setup and building; lines touched are brought to the CLAUDE.md doc rules.
-   - Code written in the session follows the CLAUDE.md code rules; run the comment check and the file-name check from the Docs rules.
+   - Code written in the session follows the CLAUDE.md code rules; run the comment listing from the Code rules and the file-name check from the Docs rules.
 
-4. **Run the gates** from CLAUDE.md and report failures as they are; do not hide them. Run `build.ps1 -Install` and name every check that failed and every new compiler warning, the C++ checks included. If what players see changed, render the previews again with `-Previews`. If the map did not change, drop the rebuilt `.bsp` (`git checkout dist/valve/maps/aphelion.bsp`). Add an in-game check to TODO.md for what the new map should show.
+4. **Run the gates** from CLAUDE.md and report failures as they are; do not hide them. Run `build.ps1` and name every check that failed and every new compiler warning, the C++ checks included. If what players see changed, render the previews again with `-Previews`. Add an in-game check to TODO.md for what the new map should show.
 
 5. **Prepare the next session.** Make sure the roadmap, or the active plan if there is one, states the next step and what it depends on: in-game checks I have to run, user decisions, hypotheses still to confirm. Every open item goes to `TODO.md`, never to a plan.
 
