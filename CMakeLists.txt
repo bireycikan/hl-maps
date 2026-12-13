@@ -32,6 +32,7 @@ add_executable(check_movement
     tools/movement/main.cpp
     tools/movement/physics.cpp
     tools/movement/checks.cpp
+    tools/movement/reach.cpp
     tools/movement/routes.cpp)
 target_link_libraries(check_movement PRIVATE hlmap)
 

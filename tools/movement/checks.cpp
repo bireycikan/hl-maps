@@ -4,7 +4,7 @@
 #include "report.h"
 
 void expect(const char* name, bool ok, const Player& p) {
-    std::printf("  %-52s %s  (%.0f %.0f %.0f, fall %.0f)\n", name, ok ? "ok" : "FAIL", p.o.x, p.o.y, p.o.z - 36, p.fall);
+    std::printf("  %-52s %s  (%.0f %.0f %.0f, fall %.0f)\n", name, ok ? "ok" : "FAIL", p.o.x, p.o.y, p.height(), p.fall);
     if (!ok) count_error();
 }
 

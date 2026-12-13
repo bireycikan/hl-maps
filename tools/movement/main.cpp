@@ -19,12 +19,13 @@ int main(int argc, char** argv) {
     Sim sim;
     sim.build(map);
     try {
-        check_routes(sim, argv[3]);
+        std::vector<ClosedPlace> closed = check_routes(sim, argv[3]);
+        if (!closed.empty()) check_reach(map, closed);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "%s\n", e.what());
         return 1;
     }
-    check_spawns_and_items(map, sim.world);
+    check_spawns_and_items(map, sim.standing[0]);
     check_links(map);
     std::printf(error_count() ? "%d ERRORS\n" : "all checks passed\n", error_count());
     return error_count() != 0;

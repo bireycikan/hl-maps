@@ -54,7 +54,7 @@ struct Route {
     bool breach = false;
     std::vector<StageStep> stages;
     std::vector<Move> moves;
-    std::vector<Conditions> jumps;
+    std::vector<Conditions> jumps, crouches;
     Conditions expect;
 };
 
@@ -87,14 +87,24 @@ size_t after_when(const Record& r, size_t from) {
     return from + 1;
 }
 
-std::vector<Route> read_routes(const std::string& path) {
+struct RoutesFile {
     std::vector<Route> routes;
+    std::vector<ClosedPlace> closed;
+};
+
+RoutesFile read_routes(const std::string& path) {
+    RoutesFile file;
+    std::vector<Route>& routes = file.routes;
     for (const Record& r : read_records(path)) {
         const std::string& key = r.words[0];
         if (key == "check" || key == "report") {
             routes.push_back({});
             routes.back().report = key == "report";
             routes.back().name = r.rest(1);
+            continue;
+        }
+        if (key == "closed") {
+            file.closed.push_back({r.rest(7), {r.number(1), r.number(2), r.number(3)}, {r.number(4), r.number(5), r.number(6)}});
             continue;
         }
         if (routes.empty()) throw std::runtime_error(r.where + ": a route starts with 'check' or 'report'");
@@ -104,6 +114,7 @@ std::vector<Route> read_routes(const std::string& path) {
         else if (key == "breach") route.breach = true;
         else if (key == "stage") route.stages.push_back({(int)r.number(1), (int)r.number(2), parse_conditions(r, after_when(r, 3))});
         else if (key == "jump") route.jumps.push_back(parse_conditions(r, after_when(r, 1)));
+        else if (key == "crouch") route.crouches.push_back(parse_conditions(r, after_when(r, 1)));
         else if (key == "expect") route.expect = parse_conditions(r, 1);
         else if (key == "move") {
             Move m;
@@ -119,7 +130,7 @@ std::vector<Route> read_routes(const std::string& path) {
             route.moves.push_back(m);
         } else throw std::runtime_error(r.where + ": unknown line " + key);
     }
-    return routes;
+    return file;
 }
 
 Vec steer(const Player& p, Vec target) {
@@ -132,26 +143,29 @@ Vec steer(const Player& p, Vec target) {
 
 }
 
-void check_routes(const Sim& sim, const std::string& path) {
+std::vector<ClosedPlace> check_routes(const Sim& sim, const std::string& path) {
     std::puts("player movement:");
-    for (const Route& route : read_routes(path)) {
+    RoutesFile file = read_routes(path);
+    for (const Route& route : file.routes) {
         int stage = 0;
-        Player p = sim.run(route.start, route.seconds, [&](Player& p, double t, Vec& wish, bool& jump) {
+        Player p = sim.run(route.start, route.seconds, [&](const Player& p, double t, Input& input) {
             for (auto& s : route.stages)
                 if (stage == s.from && all_hold(s.when, p, t, stage)) stage = s.to;
-            wish = {};
             for (auto& m : route.moves)
                 if (all_hold(m.when, p, t, stage)) {
-                    if (m.kind == Move::Walk) wish = {m.a, m.b, 0};
-                    if (m.kind == Move::Toward) wish = steer(p, {m.a, m.b, 0});
+                    if (m.kind == Move::Walk) input.wish = {m.a, m.b, 0};
+                    if (m.kind == Move::Toward) input.wish = steer(p, {m.a, m.b, 0});
                     break;
                 }
             for (auto& j : route.jumps)
-                if (all_hold(j, p, t, stage)) jump = true;
+                if (all_hold(j, p, t, stage)) input.jump = true;
+            for (auto& c : route.crouches)
+                if (all_hold(c, p, t, stage)) input.crouch = true;
         }, route.breach);
         if (route.report) {
             sim.touch(p, false);
-            std::printf("  info: %s ends at %.0f %.0f %.0f, gravity %.2f\n", route.name.c_str(), p.o.x, p.o.y, p.o.z - 36, p.gravity);
+            std::printf("  info: %s ends at %.0f %.0f %.0f, gravity %.2f\n", route.name.c_str(), p.o.x, p.o.y, p.height(), p.gravity);
         } else expect(route.name.c_str(), all_hold(route.expect, p, route.seconds, stage), p);
     }
+    return file.closed;
 }

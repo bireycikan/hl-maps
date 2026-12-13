@@ -8,14 +8,18 @@ static constexpr double frame = .01;
 static constexpr double sv_gravity = 800;
 
 void Sim::build(const MapData& map) {
-    world.build(map);
+    for (bool breach : {false, true}) {
+        standing[breach].build(map, standing_half_size, breach);
+        crouching[breach].build(map, crouching_half_size, breach);
+    }
     triggers.clear();
     for (auto& b : map.brushes) {
         if (!b.trigger) continue;
         const Entity& e = map.ents[b.ent];
         std::string c = e.cls();
         Trigger t;
-        t.hull = expanded_planes(b);
+        t.standing = expanded_planes(b, standing_half_size);
+        t.crouching = expanded_planes(b, crouching_half_size);
         if (c == "trigger_gravity") t.kind = TriggerKind::Gravity;
         else if (c == "trigger_push") t.kind = e.has("targetname") ? TriggerKind::BreachPush : TriggerKind::Push;
         else t.kind = e.has("targetname") ? TriggerKind::None : TriggerKind::Fatal;
@@ -36,7 +40,7 @@ void Sim::touch(Player& p, bool breach) const {
     p.push = 0;
     p.base = Vec{};
     for (auto& t : triggers) {
-        if (!t.hull.contains(p.o)) continue;
+        if (!(p.crouched ? t.crouching : t.standing).contains(p.o)) continue;
         switch (t.kind) {
         case TriggerKind::Push:
             if (t.dir.z > 0) p.push += t.value;
@@ -57,12 +61,12 @@ void Sim::touch(Player& p, bool breach) const {
     }
 }
 
-void Sim::categorize(Player& p) const {
+void Sim::categorize(Player& p, bool breach) const {
     if (p.v.z > 180) {
         p.on_ground = false;
         return;
     }
-    Trace t = world.trace(p.o, p.o - Vec{0, 0, 2});
+    Trace t = world(p, breach).trace(p.o, p.o - Vec{0, 0, 2});
     if (t.fraction == 1 || t.normal.z < .7) p.on_ground = false;
     else {
         p.on_ground = true;
@@ -70,12 +74,22 @@ void Sim::categorize(Player& p) const {
     }
 }
 
-void Sim::fly(Player& p, double dt) const {
+void Sim::crouch(Player& p, bool wanted, bool breach) const {
+    if (wanted && !p.on_ground) p.crouched = true;
+    if (wanted || !p.crouched) return;
+    Vec o = p.o;
+    if (p.on_ground) o.z += standing_half_size.z - crouching_half_size.z;
+    if (standing[breach].stuck(o)) return;
+    p.o = o;
+    p.crouched = false;
+}
+
+void Sim::fly(Player& p, double dt, bool breach) const {
     double left = dt;
     Vec original = p.v;
     std::vector<Vec> planes;
     for (int i = 0; i < 4 && len(p.v) > 0; i++) {
-        Trace t = world.trace(p.o, p.o + p.v * left);
+        Trace t = world(p, breach).trace(p.o, p.o + p.v * left);
         if (t.fraction > 0) p.o = t.end;
         if (t.fraction == 1) return;
         left -= left * t.fraction;
@@ -111,18 +125,20 @@ void Sim::fly(Player& p, double dt) const {
     }
 }
 
-void Sim::step(Player& p, Vec wish, bool jump, bool breach) const {
+void Sim::step(Player& p, const Input& input, bool breach) const {
     const double dt = frame;
     Vec base = p.base;
     if (len(base) == 0 && len(p.last_base) > 0) p.v = p.v + p.last_base;
     p.last_base = base;
-    categorize(p);
-    Vec w{wish.x, wish.y, 0};
-    double wish_speed = len(w) > 0 ? 270 : 0;
+    categorize(p, breach);
+    crouch(p, input.crouch, breach);
+    const PlayerWorld& around = world(p, breach);
+    Vec w{input.wish.x, input.wish.y, 0};
+    double wish_speed = len(w) > 0 ? (p.crouched && p.on_ground ? 270 * .333 : 270) : 0;
     if (wish_speed) w = nrm(w);
     p.v.z -= p.gravity * sv_gravity * .5 * dt;
     p.v.z += p.push * dt;
-    if (jump && p.on_ground) {
+    if (input.jump && p.on_ground) {
         p.on_ground = false;
         p.v.z = std::sqrt(2 * 800 * 45.);
         p.v.z -= p.gravity * sv_gravity * .5 * dt;
@@ -142,16 +158,16 @@ void Sim::step(Player& p, Vec wish, bool jump, bool breach) const {
         accelerate(1e9, 10);
         p.v.z = 0;
         Vec o = p.o;
-        Trace t = world.trace(p.o, p.o + p.v * dt);
+        Trace t = around.trace(p.o, p.o + p.v * dt);
         if (t.fraction == 1) p.o = t.end;
         else {
             Player flat = p;
-            fly(flat, dt);
+            fly(flat, dt, breach);
             Player stepped = p;
-            Trace up = world.trace(stepped.o, stepped.o + Vec{0, 0, 18});
+            Trace up = around.trace(stepped.o, stepped.o + Vec{0, 0, 18});
             stepped.o = up.end;
-            fly(stepped, dt);
-            Trace down = world.trace(stepped.o, stepped.o - Vec{0, 0, 18});
+            fly(stepped, dt, breach);
+            Trace down = around.trace(stepped.o, stepped.o - Vec{0, 0, 18});
             if (down.fraction < 1 && down.normal.z >= .7) {
                 stepped.o = down.end;
                 Vec da = flat.o - o, db = stepped.o - o;
@@ -161,12 +177,12 @@ void Sim::step(Player& p, Vec wish, bool jump, bool breach) const {
     } else {
         accelerate(30, 10);
         p.v = p.v + base;
-        fly(p, dt);
+        fly(p, dt, breach);
         p.v = p.v - base;
     }
     bool was_on_ground = p.on_ground;
     double vz = p.v.z;
-    categorize(p);
+    categorize(p, breach);
     if (!p.on_ground) p.v.z -= p.gravity * sv_gravity * .5 * dt;
     else {
         if (!was_on_ground) p.fall = std::max(p.fall, -vz);
@@ -180,10 +196,9 @@ Player Sim::run(Vec start, double seconds, const Control& control, bool breach) 
     p.o = start;
     touch(p, breach);
     for (double t = 0; t < seconds && !p.dead; t += frame) {
-        Vec wish;
-        bool jump = false;
-        control(p, t, wish, jump);
-        step(p, wish, jump, breach);
+        Input input;
+        control(p, t, input);
+        step(p, input, breach);
     }
     return p;
 }

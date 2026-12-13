@@ -40,7 +40,10 @@ is `<map>`.
 ## The checks
 
 - **Movement checker:** reads the generated `.map` and moves a player through it with the GoldSrc movement rules (friction, air control,
-  step-up, gravity, the trigger volumes). It walks the routes and checks spawns, pickups and every target link. It cannot crouch.
+  step-up, gravity, the trigger volumes). It walks the routes and checks spawns, pickups and every target link. It crouches only in the
+  air. If the routes file names closed places, it also finds every place a player can reach from the spawns by walking, jumping,
+  crouch-jumping and dropping: none may be in a closed place, and each must have a way back to a spawn. This search knows no triggers, long
+  jumps or weapon boosts.
 - **Compile:** a leak or a compiler warning stops the build, except the 48-leaf warning for triggers ([engine](ENGINE.md), Visibility).
 - **BSP checker:** reads the compiled `.bsp` the way the engine does: engine limits, embedded textures, links, spawns and pickups against
   the compiled hulls, the light at every spawn and probe, the sky faces and, read from the game folder, every sound and sprite. Alone:
@@ -52,8 +55,8 @@ is `<map>`.
 
 One record a line. Positions are in map units.
 
-The tools know one switch, `breach`. While it is on, every `trigger_push` with a name pushes the player; in the previews every `light` with a
-name is lit, and each `func_wall_toggle` changes from how it starts.
+The tools know one switch, `breach`. While it is on, each `func_wall_toggle` changes from how it starts, every `trigger_push` with a
+name pushes the player, and in the previews every `light` with a name is lit.
 
 **`probes.txt`:** `probe <x> <y> <z> <name>`
 
@@ -63,6 +66,7 @@ name is lit, and each `func_wall_toggle` changes from how it starts.
 - `glow <texture>`: draws the texture at full brightness, like the light textures, whose names start with `~`.
 
 **`routes.txt`:** a route starts with `check <name>` (its `expect` must hold at the end) or `report <name>` (prints where it ends).
+A line `closed <x0 y0 z0> <x1 y1 z1> <name>` is a box no player reaches while the switch is off.
 
 | Line | Meaning |
 | --- | --- |
@@ -73,6 +77,7 @@ name is lit, and each `func_wall_toggle` changes from how it starts.
 | `move walk <dx> <dy>` | Walks in a direction |
 | `move toward <x> <y>` | Walks to a point |
 | `jump when <conditions>` | Jumps while the conditions hold |
+| `crouch when <conditions>` | Crouches in the air, and stays crouched on the ground while the conditions hold |
 | `stage <from> <to> when <conditions>` | Goes to another stage; a route starts in stage 0 |
 | `expect <conditions>` | What must hold at the end |
 

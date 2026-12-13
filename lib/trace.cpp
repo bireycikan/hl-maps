@@ -1,10 +1,14 @@
 #include "trace.h"
 #include <algorithm>
+#include <cstdlib>
 
-static bool is_solid_entity(const Entity& e) {
+static bool is_solid_entity(const Entity& e, bool switched) {
     std::string c = e.cls();
-    return c == "worldspawn" || c == "func_detail" || c == "func_wall" || c == "func_button" || c == "func_healthcharger" ||
-           c == "func_recharge" || (c == "func_wall_toggle" && e.get("spawnflags") != "1");
+    if (c == "func_wall_toggle") {
+        bool starts_off = std::atoi(e.get("spawnflags").c_str()) & 1;
+        return starts_off == switched;
+    }
+    return c == "worldspawn" || c == "func_detail" || c == "func_wall" || c == "func_button" || c == "func_healthcharger" || c == "func_recharge";
 }
 
 bool Hull::contains(Vec p) const {
@@ -13,21 +17,21 @@ bool Hull::contains(Vec p) const {
     return true;
 }
 
-Hull expanded_planes(const Brush& b) {
+Hull expanded_planes(const Brush& b, Vec half_size) {
     Hull h;
     for (auto& s : b.sides) {
         Vec n = s.n;
-        h.planes.push_back({n, s.d + std::fabs(n.x) * player_half_size.x + std::fabs(n.y) * player_half_size.y +
-                                   std::fabs(n.z) * player_half_size.z});
+        h.planes.push_back({n, s.d + std::fabs(n.x) * half_size.x + std::fabs(n.y) * half_size.y +
+                                   std::fabs(n.z) * half_size.z});
     }
     return h;
 }
 
-Hull expanded_brush(const Brush& b) {
-    Hull h = expanded_planes(b);
+Hull expanded_brush(const Brush& b, Vec half_size) {
+    Hull h = expanded_planes(b, half_size);
     auto add = [&](Vec n, double d) {
-        h.planes.push_back({n, d + std::fabs(n.x) * player_half_size.x + std::fabs(n.y) * player_half_size.y +
-                                   std::fabs(n.z) * player_half_size.z});
+        h.planes.push_back({n, d + std::fabs(n.x) * half_size.x + std::fabs(n.y) * half_size.y +
+                                   std::fabs(n.z) * half_size.z});
     };
     for (int k = 0; k < 3; k++) {
         Vec n;
@@ -36,15 +40,15 @@ Hull expanded_brush(const Brush& b) {
         n[k] = -1;
         add(n, -b.lo[k]);
     }
-    h.lo = b.lo - player_half_size;
-    h.hi = b.hi + player_half_size;
+    h.lo = b.lo - half_size;
+    h.hi = b.hi + half_size;
     return h;
 }
 
-void PlayerWorld::build(const MapData& map) {
+void PlayerWorld::build(const MapData& map, Vec half_size, bool switched) {
     hulls.clear();
     for (auto& b : map.brushes)
-        if (!b.trigger && is_solid_entity(map.ents[b.ent])) hulls.push_back(expanded_brush(b));
+        if (!b.trigger && is_solid_entity(map.ents[b.ent], switched)) hulls.push_back(expanded_brush(b, half_size));
 }
 
 Trace PlayerWorld::trace(Vec a, Vec b) const {
