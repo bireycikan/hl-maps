@@ -2,6 +2,11 @@
 
 A map is a folder in `maps/`. The build finds it by itself; the folder's name is the map's name in the game.
 
+## The design
+
+Gemini makes the overall design of a map and Claude audits it; the user approves it before any code. In Claude Code: `/gemini <topic>`. The
+result is the map's `DESIGN.md`.
+
 ## The folder
 
 | File | What it holds |

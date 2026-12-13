@@ -41,6 +41,8 @@ Windows only.
 - **SDHLT 1.3.1**, the map compilers: unzip `sdhlt-v1.3.1.zip` from its
   [release](https://github.com/seedee/SDHLT/releases/tag/v1.3.1) into `sdhlt\`, so that `sdhlt\sdhlt-v1.3.1\tools\Win64\` exists.
 - **Half-Life** from Steam. The build only reads it, to check the game's sounds and sprites the maps use.
+- **Antigravity CLI** (optional), for designing maps with Gemini: install it from [antigravity.google](https://antigravity.google/), then run `agy`
+  once and sign in.
 - **VS Code** (optional): `.vscode\` gives its C/C++ extension the build's compiler settings. Run the build once first.
 
 ## Building
