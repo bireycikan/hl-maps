@@ -4,7 +4,7 @@
 
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
   release zip goes there (M3).
-- [ ] veramar (M4): the look: facades, neon, signs, palms, vehicles, the dusk sky.
+- [ ] veramar (M4): its first release, once its in-game checks passed.
 
 ## User decisions
 
@@ -26,9 +26,10 @@ runs in single player and the checks do not count. Answer each check in words.
 
 ## In-game checks: veramar
 
-Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md). The textures are placeholders: the
-performance, hotel roof and water checks wait for the look, the others can be done now.
+Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md).
 
+- [ ] Look: walk once through every district. Signs read the right way round, palm and cypress leaves have clean edges, no surface flickers, no
+  place is too dark to see a player, and the sea, the coast and the sun meet without seams in the sky.
 - [ ] Performance with the look: `r_speeds 1` shows wpoly roughly below 1500 from the top of the viaduct's east stairs looking west, from the
   marina's north-west quay looking south-east, and from the north-west corner of the Strip looking east.
 - [ ] Shutters: stand in a shutter frame at 55 s, once without armour and once with 100 armour. You die both times and are not stuck.

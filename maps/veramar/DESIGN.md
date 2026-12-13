@@ -50,12 +50,13 @@ The button works again 75 s after a press.
 - **Hotel roof walls:** textured on both sides from z 384 to 544, sky on both sides above.
 - **Signs:**
   - Strip: BANCO SOL, CLUB MARES, BAR BRISA, CAFE ORO, SOL CARRIER on the cash van, VERAMAR and MARINA > on the bus shelter.
-  - Marina: PALMA MARINA and SLIP 1 on the fuel kiosk, SLIP 2, SLIP 3, BOAT HOUSE, LA PERLA on the smuggling boat.
+  - Marina: PALMA MARINA and SLIP 1 on the fuel kiosk, SLIP 2 and SLIP 3 on the hoist shed, BOAT HOUSE, CLUB MARES, LA PERLA on the
+    smuggling boat.
   - Viaduct: SOL VIADUCT, TOLL 01 and TOLL 02 on the toll booth, IMPOUND 01, VPD 01 on the patrol car.
   - Mire: MIRE EDGE and VERAMAR on the billboard, TITO BAIT - ICE, NIGHT MARKET.
   - Centre: HOTEL CORALIA.
-  - Heat and ways: ALERT 1, ALERT 2, ALERT 3, VAULT !, STRIP >, ROOF >, DRAIN >, DROP >.
-- **Until the look is built** every surface has a plain placeholder texture and there are no signs, palms or piles.
+  - Heat: ALERT 1, ALERT 2 and ALERT 3 at the shutters each step opens, VAULT ! at both vault doors.
+  - Ways: STRIP > on the hotel, ROOF > at the lobby stairs, DRAIN > at the drain doors, DROP > at each stash's way out.
 
 ## Rules that must hold
 
@@ -64,13 +65,17 @@ The button works again 75 s after a press.
 - **The shutter damage fills exactly the six shutter frames**, lasts 0.4 s and kills through full armour, so nobody is stuck in a shutter.
 - **No place without a way back:** every basin has at least two stairs, and no gap beside a wall holds a player who falls into it.
 - **No spawn in a stash or a shutter frame.**
-- **Each shutter, chevron set, railing, palm and group of piles is its own entity:** they are far apart (the 48-leaf limit).
+- **Each shutter, chevron set and tree is made of its own entities:** they are far apart (the 48-leaf limit), and crossing leaves in one
+  entity cut each other into many faces ([engine](../../docs/ENGINE.md), Compilers).
+- **Invisible walls** stand in front of the decorated walls from z 308 up: their ledges would be steps to the roofs.
+- **Detail goes into textures first:** a whole side of a kiosk, shed or van is one texture. The map is open, so every extra brush is drawn from
+  far away.
 - **Facades, sea walls and pylons stand at least 16 units from a sky wall** ([making a map](../../docs/MAPS.md), Rules for every map).
 - **At most two switchable lights on a surface.** Only the vault doors have two.
 - **Long views stay broken** by buildings, vehicles and signs. The one long view on purpose is the viaduct's north lane, looking west over the
   swamp (1600 units).
 - **Stock files the map uses:** `ambience/siren.wav`, `ambience/wind2.wav`, `ambience/drips.wav`, `buttons/button3.wav`, `buttons/bell1.wav`,
-  `doors/doormove2.wav`, `sprites/flare6.spr`, `sprites/glow01.spr`.
+  `doors/doormove2.wav`, `sprites/flare6.spr`.
 
 ## Design decisions
 

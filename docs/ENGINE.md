@@ -50,6 +50,8 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
 
 - The same map source does not compile to the same `.bsp` bytes twice; the leaf count changes a little too. Different hashes do not mean a
   different map: compare the entities, or the generated `.map`.
+- Brushes of one entity that cross each other, or the planes of each other, are cut into many faces. Crossing palm leaves took 68 faces a palm in
+  one entity and 16 in three.
 
 ## Sounds
 
