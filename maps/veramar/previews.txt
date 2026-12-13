@@ -1,0 +1,10 @@
+camera 1_strip -1200 620 260 -200 560 260 95 0
+camera 2_bank -560 250 270 -240 0 220 95 0
+camera 3_marina 440 940 260 1000 100 120 95 0
+camera 4_boathouse 576 -20 250 576 -300 240 100 1
+camera 5_viaduct 1040 -576 420 -400 -560 400 90 0
+camera 6_toll_plaza 1150 -420 260 200 -800 240 95 0
+camera 7_mire -1060 -960 280 -600 -300 200 95 0
+camera 8_hotel_roof 340 -280 450 60 280 420 95 0
+camera 9_heat -330 900 300 -240 240 400 95 1
+glow +0vm_btn

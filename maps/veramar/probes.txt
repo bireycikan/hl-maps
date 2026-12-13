@@ -1,0 +1,29 @@
+probe -640 560 230 Strip boulevard
+probe -1200 360 230 Strip west corner
+probe -320 340 230 under the catwalk
+probe -100 368 420 catwalk
+probe 256 448 230 coastal avenue
+probe 320 784 230 Club Mares
+probe -800 224 230 Bar Brisa
+probe -320 40 230 Banco Sol
+probe -272 -240 230 bank vault
+probe 304 100 230 hotel lobby
+probe 64 -60 270 hotel stairs
+probe 340 0 420 hotel roof
+probe 624 -224 230 boat house
+probe -544 -176 230 smuggler shed
+probe -384 60 40 storm drain
+probe -250 -100 40 storm drain south
+probe 0 128 40 storm drain east
+probe 480 160 40 under the west pier
+probe 832 96 40 marina basin
+probe 1100 60 230 east quay
+probe 960 -160 230 coastal road
+probe 420 -440 230 lower toll plaza
+probe 240 -510 230 under the viaduct
+probe 400 -576 420 viaduct deck
+probe 1000 -700 230 east approach
+probe -900 -480 230 Mire boardwalk
+probe -850 -100 40 under the north boardwalk
+probe -900 -700 40 under the west boardwalk
+probe -450 -560 40 swamp basin

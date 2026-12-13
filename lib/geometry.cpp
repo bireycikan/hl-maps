@@ -44,6 +44,7 @@ MapFace map_face(const std::vector<Vec>& verts, Vec n, const Tex& tex) {
     if (dot(cross(a - b, c - b), n) < 0) std::swap(a, c);
     n = nrm(n);
     MapFace f{{a, b, c}, tex.name, {1, 0, 0}, {0, -1, 0}};
+    f.scale_u = f.scale_v = tex.scale;
     bool flat = std::fabs(n.z) > .75;
     if (!flat) {
         f.u = nrm(cross(Vec{} - n, {0, 0, 1}));
@@ -64,7 +65,7 @@ MapFace map_face(const std::vector<Vec>& verts, Vec n, const Tex& tex) {
             f.scale_v = (vmax - vmin) / h;
             f.offset_u = -umin / f.scale_u;
             f.offset_v = -vmin / f.scale_v;
-        } else if (!flat) f.offset_v = std::fmod(tex.top, size->second.second);
+        } else if (!flat) f.offset_v = std::fmod(tex.top / tex.scale, size->second.second);
     }
     return f;
 }

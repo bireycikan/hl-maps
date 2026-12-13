@@ -4,20 +4,12 @@
 
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
   release zip goes there (M3).
-- [ ] veramar, step 1 (M4): the layout with simple placeholder textures and sky, the heat, spawns, items, routes, light probes and preview
-  cameras, from the [design](maps/veramar/DESIGN.md). The coordinates passed a throwaway script (openings, spawns, items, closed stashes,
-  ways back), not yet the movement checker or the compilers.
 - [ ] veramar, step 2 (M4): the performance check below, before any work on the look. If it fails, the layout goes back to Gemini
   (`/gemini`).
 - [ ] veramar, step 3 (M4): the look: facades, neon, signs, palms, vehicles, the dusk sky.
-- [ ] Movement checker: two checks the routes cannot give, both rules of veramar. With every shutter closed, no walk, jump, crouch-jump or drop
-  from a spawn reaches a stash; and every place a player can reach has a way back to the spawns. The throwaway script did it by flooding a
-  16-unit grid with the player's hull, with running jumps in 32 directions from every edge.
-- [ ] Movement checker: crouching in the air. veramar's boat deck (gauss ammo) and the crates beside it are 48 units high, above a plain jump.
 
 ## User decisions
 
-- [ ] Start veramar's step 1.
 - [ ] How friends get aphelion: the repository is private, so they cannot open the release page the README names. Proposed: send them the
   release zip. The other ways are a public repository or adding them to it.
 
@@ -34,7 +26,8 @@ runs in single player and the checks do not count. Answer each check in words.
 
 ## In-game checks: veramar
 
-Possible once the map is built. Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md).
+Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md). The textures are placeholders: the hotel
+roof and water checks wait for the look (step 3), the others can be done now.
 
 - [ ] Performance: `r_speeds 1` shows wpoly roughly below 1500 from the top of the viaduct's east stairs looking west, from the marina's
   north-west quay looking south-east, and from the north-west corner of the Strip looking east.
