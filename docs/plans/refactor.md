@@ -10,13 +10,11 @@ Goal: one project that builds any number of maps, all in C++. Shared code lives 
   - `tools/`: the helper programs: the movement checker, the BSP checker, the preview renderer.
   - `maps/<map>/`: one map: its layout and entities, textures and sky (built into one program per map), movement routes, preview
     cameras and light probes (data files), `.res` and `.txt`, previews, design and changelog.
-- Versions are per map: tag `<map>-vX.Y.Z`, one changelog per map.
+- One changelog per map.
 
 ## Steps
 
 Each step is one commit and passes the build before the next starts.
 
-9. **Build per map.** `build.ps1 <map>` writes `build\<map>\` and `dist\<map>\valve\` and prints where each file goes in the game. The
-   release zip is written from a `<map>-vX.Y.Z` tag.
 10. **Docs.** README: setup, build, where the files go. CLAUDE.md: rules only. Engine behavior shared by all maps in
     `docs/`; aphelion's design and changelog in its folder. The project's Claude skills follow the new layout.

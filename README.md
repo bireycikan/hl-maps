@@ -49,19 +49,20 @@ In the repo folder:
     powershell -ExecutionPolicy Bypass -File build.ps1
 
 This generates the textures, the sky and the map, runs the movement checks, compiles the map, checks the compiled `.bsp`
-and writes `dist\valve`. Any failed check stops the build before `dist\` changes. The build reads the Half-Life folder to check the
+and writes `dist\aphelion\valve`. Any failed check stops the build before `dist\` changes. The build reads the Half-Life folder to check the
 game's sounds and sprites the map uses, and writes nothing there.
 
-To play the build, copy everything in `dist\valve` into the game's `valve` folder (`...\Steam\steamapps\common\Half-Life\valve`),
+To play the build, copy everything in `dist\aphelion\valve` into the game's `valve` folder (`...\Steam\steamapps\common\Half-Life\valve`),
 then start the map as in Playing.
 
 Options:
 
-- `-Package`: builds and writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is
+- `<map>`: builds only that map, e.g. `build.ps1 aphelion`. Without it every map in `maps\` is built.
+- `-Package`: builds and writes `build\<map>-<version>.zip` when the commit is tagged `<map>-vX.Y.Z` and nothing is
   uncommitted.
 - `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, MSYS2's clang64 tools and Half-Life are when they are not in the default places.
 
-The build log is `build\aphelion.log`.
+The build log of a map is `build\<map>\<map>.log`.
 
 ## Files
 
@@ -69,6 +70,6 @@ The build log is `build\aphelion.log`.
   its previews.
 - `lib/`, `tools/`: the C++ code every map shares (generators and readers) and the helper programs (movement checker, BSP checker,
   preview renderer).
-- `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
+- `dist/<map>/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
 - `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.
 - `sdhlt/`: the compilers. Not in git.

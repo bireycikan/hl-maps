@@ -12,7 +12,7 @@
 - The only remote is `origin` (bireycikan/hl-maps): nothing is merged from or sent to any other repository.
 - One branch, `main`: work is committed on it directly. Local `main` and `origin/main` are kept in sync: each approved commit is followed by its push once that is approved too.
 - Build output (`build/`, `dist/`) is never committed: the compiled map and its sky reach players only through release zips.
-- A release moves the CHANGELOG's `[Unreleased]` entries under `[X.Y.Z] — <date>`, tags `main` with an annotated `vX.Y.Z`, then writes the release zip from that tag (Commands) and uploads it to the tag's GitHub release, marked a pre-release unless the user says otherwise.
+- A release moves the CHANGELOG's `[Unreleased]` entries under `[X.Y.Z] — <date>`, tags `main` with an annotated `<map>-vX.Y.Z` (each map has its own version), then writes the release zip from that tag (Commands) and uploads it to the tag's GitHub release, marked a pre-release unless the user says otherwise.
 
 ## Project
 
@@ -23,17 +23,17 @@ Folders:
 - `maps/aphelion/`: one map: its layout and entities, textures and sky in C++; the data the checks and the preview renderer read (routes, light probes, cameras); the hand-written files that go into the game with it (download list and description); `previews/`, renders of the map made by the preview renderer, not game screenshots.
 - `lib/`: the C++ code every map and tool shares: vectors, geometry, the room carver, the `.map` writer and reader, noise, random numbers, image files, texture drawing, the WAD writer, player-hull traces, the sky box, the `.bsp` reader.
 - `tools/`: the C++ helper programs: the movement checker, the BSP checker and the preview renderer. They know no map by name; each reads its data from the map's folder.
-- `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
+- `dist/<map>/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
 - `docs/`: docs beyond the root files (Docs).
 - `.vscode/`: VS Code settings that give its C/C++ extension the build's compiler, C++ version and include folders.
 - `sdhlt/`: the SDHLT compilers, unzipped by the user. Not in git.
-- `build/`: the build: the generated map source and textures, intermediate files, the compiled C++ programs, `aphelion.log`, the files for `dist/` until the checks pass, render frames, release zips. Not in git.
+- `build/`: the build. `build/<map>/`: the generated map source and textures, intermediate files, `<map>.log`, the files for `dist/` until the checks pass, render frames. `build/cpp/`: the compiled C++ programs. Release zips. Not in git.
 
 ## Critical rules
 
 1. **Windows only.** The project is built, checked and played on Windows. A result from another system counts as unchecked, and nothing in the repo serves another system.
 2. **No game files in git or a release:** nothing copied from the Half-Life install (sounds, sprites, models, WADs, maps). The map uses stock game files by name only; every texture and the sky are generated.
-3. **Nothing is written to the game install.** The build only reads it, to check the stock sounds and sprites the map uses. The user copies `dist/valve` into the game; Claude says where the files go. Other repositories are never changed from here.
+3. **Nothing is written to the game install.** The build only reads it, to check the stock sounds and sprites the map uses. The user copies `dist/<map>/valve` into the game; Claude says where the files go. Other repositories are never changed from here.
 4. **Generated files are never edited by hand:** the `.map`, the `.wad`, the `.bsp`, the sky and the previews come from the build; a change goes into the generators.
 5. **Claude cannot play the game.** Anything that must be seen, heard or felt in game is an in-game check in the TODO for the user and is not done until the user confirms it. A step is done once its checks in code pass (Testing); its in-game checks wait in the TODO. Each check names where in the map to go (the areas in the [design](docs/DESIGN.md)), the console setup (players, `deathmatch`, cheats) and what should happen, so the user can answer in words. After a run Claude reads `qconsole.log` in the Half-Life folder.
 
@@ -62,8 +62,8 @@ Docs stay this way through every change, so they never need a separate clean-up:
 
 All from the repo root in PowerShell (or `powershell -ExecutionPolicy Bypass -File build.ps1 ...` from elsewhere):
 
-- Build and check: `build.ps1`. Generates the textures, the sky and the map, runs the movement checks, compiles with SDHLT, runs the BSP checks, then writes `dist/valve`, renders the previews and prints where `dist/valve` goes in the game. A failed check leaves `dist/` and the previews as they were.
-- Release zip: `build.ps1 -Package` on a commit tagged `vX.Y.Z` with nothing uncommitted builds and writes `build/aphelion-X.Y.Z.zip` from `dist/valve`.
+- Build and check: `build.ps1` for every map, `build.ps1 <map>` for one. For each map it generates the textures, the sky and the map source, runs the movement checks, compiles with SDHLT, runs the BSP checks, then writes `dist/<map>/valve` and the previews and prints where the files go in the game. A failed check leaves that map's `dist/` files and previews as they were.
+- Release zip: `build.ps1 -Package` on a commit tagged `<map>-vX.Y.Z` with nothing uncommitted builds that map and writes `build/<map>-X.Y.Z.zip` from `dist/<map>/valve`.
 - BSP check alone: `build\cpp\check_bsp.exe <map.bsp> <light probes file> [<Half-Life valve folder>]`.
 - The C++ programs build with CMake and Ninja from MSYS2's clang64 (`C:\msys64\clang64\bin`); `build.ps1` builds what changed, and a warning stops the build.
 

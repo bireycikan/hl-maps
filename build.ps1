@@ -1,4 +1,6 @@
+[CmdletBinding(PositionalBinding = $false)]
 param(
+    [Parameter(Position = 0)][string]$Map = "",
     [switch]$Package,
     [string]$Tools = "sdhlt\sdhlt-v1.3.1\tools\Win64",
     [string]$Clang = "C:\msys64\clang64\bin",
@@ -79,69 +81,82 @@ public static class PpmToJpeg {
     [PpmToJpeg]::Convert((Resolve-Path $ppm).Path, (Join-Path (Resolve-Path (Split-Path $jpg)).Path (Split-Path $jpg -Leaf)))
 }
 
-function Get-ReleaseTag {
-    $tag = @(& git tag --points-at HEAD) -match '^v\d+\.\d+\.\d+$' | Select-Object -First 1
-    if (-not $tag) { throw "HEAD has no vX.Y.Z tag: a release zip is made from its tag" }
+function Get-ReleaseTags {
+    $tags = @(& git tag --points-at HEAD | Where-Object { $_ -match '^.+-v\d+\.\d+\.\d+$' -and (-not $Map -or $_ -like "$Map-v*") })
+    if (-not $tags.Count) { throw "HEAD has no <map>-vX.Y.Z tag$(if ($Map) { " for $Map" }): a release zip is made from its tag" }
     if (& git status --porcelain) { throw "The working tree has changes: a release zip is made from a clean tag" }
-    return $tag
+    return $tags
 }
 
-function New-ReleaseZip([string]$tag) {
-    $zip = Join-Path (Resolve-Path build).Path "aphelion-$($tag.Substring(1)).zip"
+function New-ReleaseZip([string]$name, [string]$version) {
+    $zip = Join-Path (Resolve-Path build).Path "$name-$version.zip"
     Remove-Item $zip -ErrorAction SilentlyContinue
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-    $base = (Resolve-Path dist).Path
+    $base = (Resolve-Path "dist\$name").Path
     $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
     try {
-        foreach ($f in Get-ChildItem dist\valve -Recurse -File) {
-            $name = $f.FullName.Substring($base.Length + 1).Replace('\', '/')
-            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $name)
+        foreach ($f in Get-ChildItem "dist\$name\valve" -Recurse -File) {
+            $entry = $f.FullName.Substring($base.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $entry)
         }
     } finally { $archive.Dispose() }
     Write-Host "Release zip: $zip" -ForegroundColor Green
 }
 
+function Invoke-MapCompilers([string]$name) {
+    $csg = Get-Tool "sdHLCSG"; $bsp = Get-Tool "sdHLBSP"; $vis = Get-Tool "sdHLVIS"; $rad = Get-Tool "sdHLRAD"
+    Push-Location "build\$name"
+    try {
+        Run $csg @("-wadinclude", "$name.wad", $name)
+        Run $bsp @($name)
+        Run $vis @("-full", $name)
+        Run $rad @("-extra", "-bounce", "8", "-compress", "0", "-rgbcompress", "0", $name)
+        foreach ($f in "$name.pts", "$name.lin") {
+            if ((Test-Path $f) -and (Get-Item $f).Length -gt 0) { throw "$name leaks, see build\$name\$f" }
+        }
+        if (-not (Test-Path "$name.bsp")) { throw "$name.bsp was not produced, see build\$name\$name.log" }
+        $warnings = @(Select-String -Path "$name.log" -Pattern "^Warning:" | Where-Object { $_.Line -notmatch "\(trigger_\w+\) bbox overlaps" })
+        if ($warnings.Count) { $warnings | ForEach-Object { Write-Host "  $($_.Line)" -ForegroundColor Red }; throw "The map compilers gave $($warnings.Count) warnings for $name" }
+    } finally { Pop-Location }
+}
+
+function Build-Map([string]$name) {
+    Write-Host "== $name" -ForegroundColor Cyan
+    $source = "maps\$name"; $out = "build\$name"; $valve = "$out\valve"; $program = "build\cpp\$name.exe"
+    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+    New-Item -ItemType Directory -Force "$out\tex", "$out\previews", "$valve\maps", "$valve\gfx\env", "$source\previews" | Out-Null
+
+    Run $program @("textures", "$out\$name.wad", "$out\tex")
+    Run $program @("map", "$out\$name.map")
+    Run build\cpp\check_movement.exe @("$out\$name.map", "$out\tex", "$source\routes.txt")
+    Run $program @("sky", "$valve\gfx\env\$name")
+    Invoke-MapCompilers $name
+    Copy-Item "$out\$name.bsp", "$source\$name.res", "$source\$name.txt" "$valve\maps\"
+    $check = @("$valve\maps\$name.bsp", "$source\probes.txt")
+    if ($Game) { $check += $Game } else { Write-Host "Half-Life not found: sounds and sprites are not checked." -ForegroundColor Yellow }
+    Run build\cpp\check_bsp.exe $check
+    Run build\cpp\render_previews.exe @("$out\$name.map", "$out\tex", "$valve\gfx\env\$name", "$source\previews.txt", "$out\previews")
+
+    if (Test-Path "dist\$name") { Remove-Item "dist\$name" -Recurse -Force }
+    New-Item -ItemType Directory -Force "dist\$name" | Out-Null
+    Copy-Item $valve "dist\$name\valve" -Recurse
+    Get-ChildItem "$out\previews" -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "$source\previews\$($_.BaseName).jpg" }
+}
+
+function Show-Destination([string]$name) {
+    $target = if ($Game) { $Game } else { "<Half-Life folder>\valve" }
+    Write-Host "To play ${name}, copy:" -ForegroundColor Green
+    foreach ($folder in "maps", "gfx\env") { Write-Host "  dist\$name\valve\$folder\*  ->  $target\$folder\" -ForegroundColor Green }
+}
+
+$all = @(Get-ChildItem maps -Directory | Where-Object { Test-Path (Join-Path $_.FullName "layout.cpp") } | ForEach-Object { $_.Name })
+if ($Map -and $all -notcontains $Map) { throw "No map $Map in maps\. Maps: $($all -join ', ')" }
+$tags = @(if ($Package) { Get-ReleaseTags })
+$names = if ($Package) { $tags -replace '-v[\d.]+$', '' } elseif ($Map) { @($Map) } else { $all }
+foreach ($name in $names) { if ($all -notcontains $name) { throw "The tag names $name, which is not in maps\" } }
 if (-not $Game) { $Game = Find-Game }
-$tag = if ($Package) { Get-ReleaseTag } else { "" }
-foreach ($d in "build\valve", "build\tex") { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
-New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx\env | Out-Null
 
 Build-Cpp
-Run build\cpp\aphelion.exe @("textures", "build\aphelion.wad", "build\tex")
-Run build\cpp\aphelion.exe @("map", "build\aphelion.map")
-Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex", "maps\aphelion\routes.txt")
-Run build\cpp\aphelion.exe @("sky", "build\valve\gfx\env\aphelion")
-Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\
-
-$csg = Get-Tool "sdHLCSG"; $bsp = Get-Tool "sdHLBSP"; $vis = Get-Tool "sdHLVIS"; $rad = Get-Tool "sdHLRAD"
-Push-Location build
-try {
-    Remove-Item aphelion.bsp, aphelion.pts, aphelion.lin, aphelion.err -ErrorAction SilentlyContinue
-    Run $csg @("-wadinclude", "aphelion.wad", "aphelion")
-    Run $bsp @("aphelion")
-    Run $vis @("-full", "aphelion")
-    Run $rad @("-extra", "-bounce", "8", "-compress", "0", "-rgbcompress", "0", "aphelion")
-    foreach ($f in "aphelion.pts", "aphelion.lin") {
-        if ((Test-Path $f) -and (Get-Item $f).Length -gt 0) { throw "The map leaks, see build\$f" }
-    }
-    if (-not (Test-Path aphelion.bsp)) { throw "aphelion.bsp was not produced, see build\aphelion.log" }
-    $warnings = @(Select-String -Path aphelion.log -Pattern "^Warning:" | Where-Object { $_.Line -notmatch "\(trigger_\w+\) bbox overlaps" })
-    if ($warnings.Count) { $warnings | ForEach-Object { Write-Host "  $($_.Line)" -ForegroundColor Red }; throw "The map compilers gave $($warnings.Count) warnings" }
-} finally { Pop-Location }
-
-Copy-Item build\aphelion.bsp build\valve\maps\
-$check = @("build\valve\maps\aphelion.bsp", "maps\aphelion\probes.txt")
-if ($Game) { $check += $Game } else { Write-Host "Half-Life not found: sounds and sprites are not checked." -ForegroundColor Yellow }
-Run build\cpp\check_bsp.exe $check
-if (Test-Path dist) { Remove-Item dist -Recurse -Force }
-New-Item -ItemType Directory -Force dist | Out-Null
-Copy-Item build\valve dist\valve -Recurse
-
-if (Test-Path build\previews) { Remove-Item build\previews -Recurse -Force }
-New-Item -ItemType Directory -Force build\previews, maps\aphelion\previews | Out-Null
-Run build\cpp\render_previews.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "maps\aphelion\previews.txt", "build\previews")
-Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "maps\aphelion\previews\$($_.BaseName).jpg" }
-
-if ($Package) { New-ReleaseZip $tag }
-$target = if ($Game) { $Game } else { "the Half-Life folder's valve folder" }
-Write-Host "To play: copy everything in dist\valve into $target" -ForegroundColor Green
+foreach ($name in $names) { Build-Map $name }
+foreach ($tag in $tags) { New-ReleaseZip ($tag -replace '-v[\d.]+$', '') ($tag -replace '^.+-v', '') }
+foreach ($name in $names) { Show-Destination $name }

@@ -18,7 +18,7 @@
 
 ## In-game checks
 
-Setup for every check: `build.ps1` has run and `dist\valve` is copied into the game (README, Building). Start Half-Life with the launch
+Setup for every check: `build.ps1` has run and `dist\aphelion\valve` is copied into the game (README, Building). Start Half-Life with the launch
 options `-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`, `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this
 order. The map runs in multiplayer when the HUD shows health and armour and the console printed `execing listenserver.cfg`; with
 `execing spserver.cfg` it runs in single player (DESIGN, Engine behavior) and the checks do not count. After a run, Claude reads
