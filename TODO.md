@@ -4,11 +4,11 @@
 
 - [ ] First release: its version, and whether it is a pre-release (User decisions). Then the release steps in CLAUDE.md (Git).
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
-  release zip goes there (M2).
+  release zip goes there (M3).
 
 ## User decisions
 
-- [ ] Version of the first release (proposed: v0.1.0, a pre-release until the playtest passes).
+- [ ] Version of aphelion's first release (proposed: `aphelion-v0.1.0`, a pre-release until the playtest passes).
 
 ## Hypotheses
 
