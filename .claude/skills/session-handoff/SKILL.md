@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: Session-end wrap-up for the aphelion Half-Life map; saves engine findings and scratch work where they last, checks the session's work against the docs, runs the build gates and prepares the next steps and in-game checks for a new session.
+description: Session-end wrap-up for the Half-Life maps project; saves engine findings and scratch work where they last, checks the session's work against the docs, runs the build gates and prepares the next steps and in-game checks for a new session.
 disable-model-invocation: true
 ---
 
@@ -11,15 +11,17 @@ Run this at the end of a session, before I switch to a new one. The goal: a new 
 2. **Save work that lives only in temporary places.** Scripts, notes and results from the scratchpad or another temp folder that are still needed go to the code folders or the docs; one-off experiments are dropped. Nothing copied from the Half-Life install goes into the repo.
 
 3. **Check the docs against it.** Follow the Docs rules in CLAUDE.md: each fact lives in exactly one place, and stale lines are updated or deleted instead of appended to.
-   - `docs/DESIGN.md`: layout, mechanics and timings that changed; each confirmed finding the map relies on, under the rules that must hold or the engine behavior; design decisions and their reasons.
+   - `docs/ENGINE.md`: each confirmed engine or compiler finding a map relies on.
+   - `docs/MAPS.md`: a map's folder, the data files and the checks.
+   - The map's `DESIGN.md`: layout, mechanics and timings that changed, rules that must hold, design decisions and their reasons.
    - Checks: each confirmed finding that a check can test is tested by one.
-   - Active plan in `docs/plans/`, if there is one: Status line (last done step, next step), step text and acceptance criteria that changed, decisions.
+   - Active plan in `docs/plans/`, if there is one: done steps deleted, step text and decisions that changed.
    - `TODO.md`: delete what was done; add new open items, user decisions, unverified acceptance criteria, hypotheses with their evidence and the in-game checks waiting for me.
    - `ROADMAP.md`: milestone rows and their status.
-   - `CHANGELOG.md` (`[Unreleased]`): changes a player would notice.
-   - `CLAUDE.md`: new or changed binding rules (folders, critical rules, commands, gates).
-   - `README.md`: playing, server setup, development setup and building; lines touched are brought to the CLAUDE.md doc rules.
-   - Code written in the session follows the CLAUDE.md code rules; run the comment listing from the Code rules and the file-name check from the Docs rules.
+   - The map's `CHANGELOG.md` (`[Unreleased]`): changes a player would notice.
+   - `CLAUDE.md`: new or changed binding rules.
+   - `README.md`: playing, server setup, development setup, building and folders; lines touched are brought to the CLAUDE.md doc rules.
+   - Code written in the session follows the CLAUDE.md code rules; run the comment listing from the Code section and the file-name check from the Docs rules.
 
 4. **Run the gates** from CLAUDE.md and report failures as they are; do not hide them. Run `build.ps1` and name every check that failed and every new compiler warning. Add an in-game check to TODO.md for what the new map should show.
 

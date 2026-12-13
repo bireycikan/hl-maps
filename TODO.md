@@ -2,7 +2,7 @@
 
 ## Open
 
-- [ ] First release: its version, and whether it is a pre-release (User decisions). Then the release steps in CLAUDE.md (Git).
+- [ ] aphelion's first release, once its version is decided (User decisions): the release steps in CLAUDE.md (Git) (M3).
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
   release zip goes there (M3).
 
@@ -16,18 +16,17 @@
   start printed `execing spserver.cfg` (`qconsole.log`, 2026-12-13), and the game's `listenserver.cfg` says it runs on a listen server at
   every level change. Confirmed or replaced by the first multiplayer run's `qconsole.log`.
 
-## In-game checks
+## In-game checks: aphelion
 
-Setup for every check: `build.ps1` has run and `dist\aphelion\valve` is copied into the game (README, Building). Start Half-Life with the launch
-options `-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`, `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this
-order. The map runs in multiplayer when the HUD shows health and armour and the console printed `execing listenserver.cfg`; with
-`execing spserver.cfg` it runs in single player (DESIGN, Engine behavior) and the checks do not count. After a run, Claude reads
-`qconsole.log` in the Half-Life folder. Answer each check in words.
+Setup for every check: the last build is copied into the game ([README](README.md), Building). Start Half-Life with the launch options
+`-console -dev -condebug`, then in the console `disconnect`, `maxplayers 8`, `deathmatch 1`, `sv_lan 1`, `map aphelion`, in this order. The
+map runs in multiplayer when the HUD shows health and armour and the console printed `execing listenserver.cfg`; with
+`execing spserver.cfg` it runs in single player and the checks do not count. Answer each check in words.
 
 - [ ] Loading and sky: the map loads, the console shows no missing sound, sprite or model, and the sky (stars, a nebula band, a broken moon,
   a sun) shows from the reactor bay, the upper deck skylight and the EVA without seams between its faces.
-- [ ] Light: walk every area in [DESIGN](docs/DESIGN.md) (Layout). No area is too dark to see a player in, none washed out. The darkest by
-  the BSP checker are the reactor bridges and the stairwell from the charger deck to the upper deck.
+- [ ] Light: walk every area in the [design](maps/aphelion/DESIGN.md) (Layout). No area is too dark to see a player in, none washed out. The
+  darkest by the BSP checker are the reactor bridges and the stairwell from the charger deck to the upper deck.
 - [ ] Signs and text: the wall signs read REACTOR, LIFT, CONTROL, CHARGERS, AIRLOCK and UPPER DECK, the crates FUEL, all legible.
 - [ ] Lifts: from each lower tunnel, walk into the lift. It carries you straight past the ring to the upper deck and pushes you out onto it.
   Do the same stepping in from the ring.
