@@ -7,6 +7,7 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
 - The maps are for multiplayer. With `maxplayers 1` the game runs in single player: the player starts without the HEV suit (deathmatch
   gives it at every spawn), so there is no HUD, the number keys do not select weapons, the HEV charger does nothing and a death loads the
   autosave. `maxplayers` changes only while no map is running.
+- At map start the console prints `execing listenserver.cfg` on a multiplayer listen server and `execing spserver.cfg` in single player.
 
 ## Movement and triggers
 
