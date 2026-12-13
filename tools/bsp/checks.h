@@ -8,7 +8,7 @@ struct Probe {
     Vec pos;
 };
 
-extern const std::vector<Probe> aphelion_probes;
+std::vector<Probe> read_probes(const std::string& path);
 
 void check_limits(const Bsp& b);
 void check_textures(const Bsp& b);

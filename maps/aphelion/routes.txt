@@ -1,0 +1,123 @@
+check lift east: pit level -> upper deck
+start 450 0 37
+move stand when ground z>400
+move walk -1 0 when z>421
+move walk 1 0
+expect ground z~420
+
+check lift east: ring -> upper deck
+start 450 0 229
+move stand when ground z>400
+move walk -1 0 when z>421
+move walk 1 0
+expect ground z~420
+
+report leave lift east at the ring level (express lift: ends on the upper deck)
+start 450 0 37
+move stand when ground z>220
+move walk -1 0 when z>222
+move walk 1 0
+
+check stairs east: lower spine -> ring (no jumping)
+start 496 -250 37
+move walk 0 -1
+expect ground z~228
+
+check EVA east: jump to the gauss island
+start 200 824 229
+move toward 0 824
+jump when x>118 x<142
+expect alive ground x>-64 x<64 z~228
+
+check EVA east: walking off without jumping is fatal
+start 192 824 229
+time 5
+move walk -1 0
+expect dead
+
+check low-g east: pit -> fuel cell -> bridge
+start 95 95 37
+time 9
+stage 0 1 when ground z~101
+stage 1 2 when ground z>220
+move toward 172 172 when stage=0
+move walk 0 -1 when stage=1
+move toward 172 0
+jump when stage=0 ground t>0.05
+jump when stage=1 ground y<150
+expect ground z~228
+
+check lift west: pit level -> upper deck
+start -450 0 37
+move stand when ground z>400
+move walk 1 0 when z>421
+move walk -1 0
+expect ground z~420
+
+check lift west: ring -> upper deck
+start -450 0 229
+move stand when ground z>400
+move walk 1 0 when z>421
+move walk -1 0
+expect ground z~420
+
+report leave lift west at the ring level (express lift: ends on the upper deck)
+start -450 0 37
+move stand when ground z>220
+move walk 1 0 when z>222
+move walk -1 0
+
+check stairs west: lower spine -> ring (no jumping)
+start -496 250 37
+move walk 0 1
+expect ground z~228
+
+check EVA west: jump to the gauss island
+start -200 824 229
+move toward 0 824
+jump when x>-142 x<-118
+expect alive ground x>-64 x<64 z~228
+
+check EVA west: walking off without jumping is fatal
+start -192 824 229
+time 5
+move walk 1 0
+expect dead
+
+check low-g west: pit -> fuel cell -> bridge
+start -95 95 37
+time 9
+stage 0 1 when ground z~101
+stage 1 2 when ground z>220
+move toward -172 172 when stage=0
+move walk 0 -1 when stage=1
+move toward -172 0
+jump when stage=0 ground t>0.05
+jump when stage=1 ground y<150
+expect ground z~228
+
+check stairs south: charger deck -> upper deck
+start 200 -568 229
+move stand when x<-150
+move walk -1 0
+expect ground z~420
+
+check drop from upper lip to pit, hull clear
+start 0 -280 421
+move walk 1 1
+expect alive ground
+
+report jump at a ring window
+start 160 -440 229
+move walk 0 1
+jump when y>-400 y<-380
+
+report stand on the bridge edge (low gravity reaches it)
+start 200 60 229
+time 3
+
+check breach: airborne player is sucked up to the field
+start 100 200 120
+time 1.2
+breach
+expect z>450

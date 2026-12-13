@@ -109,7 +109,7 @@ New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx
 Build-Cpp
 Run build\cpp\aphelion.exe @("textures", "build\aphelion.wad", "build\tex")
 Run build\cpp\aphelion.exe @("map", "build\aphelion.map")
-Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex")
+Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex", "maps\aphelion\routes.txt")
 Run build\cpp\aphelion.exe @("sky", "build\valve\gfx\env\aphelion")
 Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\
 
@@ -128,7 +128,7 @@ try {
 } finally { Pop-Location }
 
 Copy-Item build\aphelion.bsp build\valve\maps\
-$check = @("build\valve\maps\aphelion.bsp")
+$check = @("build\valve\maps\aphelion.bsp", "maps\aphelion\probes.txt")
 if ($Game) { $check += $Game } else { Write-Host "Half-Life not found: sounds and sprites are not checked." -ForegroundColor Yellow }
 Run build\cpp\check_bsp.exe $check
 if (Test-Path dist) { Remove-Item dist -Recurse -Force }
@@ -136,9 +136,9 @@ New-Item -ItemType Directory -Force dist | Out-Null
 Copy-Item build\valve dist\valve -Recurse
 
 if (Test-Path build\previews) { Remove-Item build\previews -Recurse -Force }
-New-Item -ItemType Directory -Force build\previews, previews | Out-Null
-Run build\cpp\render_previews.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews")
-Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "previews\$($_.BaseName).jpg" }
+New-Item -ItemType Directory -Force build\previews, maps\aphelion\previews | Out-Null
+Run build\cpp\render_previews.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "maps\aphelion\previews.txt", "build\previews")
+Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "maps\aphelion\previews\$($_.BaseName).jpg" }
 
 if ($Package) { New-ReleaseZip $tag }
 $target = if ($Game) { $Game } else { "the Half-Life folder's valve folder" }

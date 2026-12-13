@@ -80,13 +80,19 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
 ## How the checks work
 
 - **Movement checker:** reads the generated `.map`, rebuilds the brushes and moves a player through the map with the GoldSrc movement rules
-  (friction, air control, step-up, gravity, the trigger volumes). It walks the lifts, the stairs, the EVA jumps and the low-gravity route, checks
-  spawns and pickups and every target link.
-- **Preview renderer:** draws `previews/` from the generated `.map`, its textures and the sky, one ray a pixel. Light is its own
-  estimate from the `light` entities and the sun, not the game's lightmaps, so the renders show layout and textures, not in-game light.
+  (friction, air control, step-up, gravity, the trigger volumes). It walks the routes in `maps/aphelion/routes.txt` (lifts, stairs, EVA
+  jumps, the low-gravity route, the breach) and checks spawns, pickups and every target link.
+- **Route file:** a route starts with `check <name>` (its `expect` must hold at the end) or `report <name>` (prints where it ends). Then
+  `start x y z` (the player's origin, 36 units above the feet), `time <seconds>` (default 4), `breach`, `stage <from> <to> when ...`,
+  `move stand|walk dx dy|toward x y [when ...]` (every frame the first move whose conditions hold), `jump when ...` and `expect ...`.
+  Conditions: `ground`, `air`, `alive`, `dead`, `stage=N`, `t>V`, `x>V`, `x<V`, `y>V`, `y<V`, `z>V`, `z<V`, `z~V` (within 3 units).
+- **Preview renderer:** draws `maps/aphelion/previews/` from the generated `.map`, its textures and the sky, one ray a pixel, from the
+  cameras in `maps/aphelion/previews.txt`: `camera <name> <eye x y z> <target x y z> <fov> <breach 0|1>`, and `glow <texture>` for a
+  texture drawn at full brightness like the `~` light textures. Light is its own estimate from the `light` entities and the sun, not
+  the game's lightmaps, so the renders show layout and textures, not in-game light.
 - **BSP checker:** reads the compiled `.bsp` the way the engine does: engine limits, embedded textures, links, spawns and pickups against the
-  compiled hulls, the light level at every spawn and room, every sky face beside the map and, read from the game folder, every sound and
-  sprite.
+  compiled hulls, the light level at every spawn and at the rooms in `maps/aphelion/probes.txt` (`probe <x> <y> <z> <name>`), every
+  sky face beside the map and, read from the game folder, every sound and sprite.
 
 ## Design decisions
 

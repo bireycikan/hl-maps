@@ -1,17 +1,23 @@
 #pragma once
+#include <set>
 #include <string>
 #include <vector>
 #include "mapfile.h"
 #include "skybox.h"
 
 struct Camera {
-    const char* name;
+    std::string name;
     Vec eye, target;
     double fov;
     bool breach;
 };
 
-extern const std::vector<Camera> aphelion_cameras;
+struct PreviewSet {
+    std::vector<Camera> cameras;
+    std::set<std::string> glowing;
+};
+
+PreviewSet read_previews(const std::string& path);
 
 struct Light {
     Vec pos, color;
@@ -21,7 +27,7 @@ struct Light {
 
 class Renderer {
 public:
-    Renderer(const MapData& map, const Skybox& sky);
+    Renderer(const MapData& map, const Skybox& sky, const std::set<std::string>& glowing);
     void render(const std::string& path, const Camera& cam, int width, int height);
 
 private:
@@ -36,6 +42,7 @@ private:
     };
     const MapData& map;
     const Skybox& sky;
+    std::set<std::string> glowing;
     std::vector<Node> nodes;
     std::vector<char> pass;
     std::vector<Light> lights;
@@ -48,4 +55,5 @@ private:
     bool occluded(Vec p, Vec q) const;
     Vec direct(Vec p, Vec n) const;
     Vec shade(Vec o, Vec d) const;
+    bool emissive(const std::string& t) const { return t[0] == '~' || glowing.count(t); }
 };

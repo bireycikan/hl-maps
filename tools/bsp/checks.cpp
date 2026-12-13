@@ -6,7 +6,9 @@
 #include <filesystem>
 #include <set>
 #include <sstream>
+#include <stdexcept>
 #include <tuple>
+#include "records.h"
 #include "report.h"
 
 namespace fs = std::filesystem;
@@ -26,6 +28,15 @@ static Vec parse_vec(const std::string& s) {
 static bool starts_with(const std::string& s, const char* prefix) { return s.rfind(prefix, 0) == 0; }
 
 static bool is_spawn(const std::string& c) { return c == "info_player_deathmatch" || c == "info_player_start"; }
+
+std::vector<Probe> read_probes(const std::string& path) {
+    std::vector<Probe> probes;
+    for (const Record& r : read_records(path)) {
+        if (r.words[0] != "probe" || r.words.size() < 5) throw std::runtime_error(r.where + ": probe <x> <y> <z> <name>");
+        probes.push_back({r.rest(4), {r.number(1), r.number(2), r.number(3)}});
+    }
+    return probes;
+}
 
 void check_limits(const Bsp& b) {
     std::puts("limits (engine):");

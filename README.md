@@ -3,9 +3,9 @@
 A Half-Life Deathmatch map for 2–10 players: a station orbiting a shattered moon. A button in the control gallery
 opens the reactor bay to space, and whoever is still inside eight seconds later dies.
 
-![The reactor bay](previews/1_reactor.jpg)
+![The reactor bay](maps/aphelion/previews/1_reactor.jpg)
 
-The images in `previews/` are renders from the build, not game screenshots. Layout, mechanics and design:
+The images in `maps/aphelion/previews/` are renders from the build, not game screenshots. Layout, mechanics and design:
 [DESIGN](docs/DESIGN.md).
 
 ## Playing
@@ -64,10 +64,10 @@ The build log is `build\aphelion.log`.
 
 ## Files
 
-- `maps/aphelion/`: the map: its layout, entities, textures and sky, its download list and description.
+- `maps/aphelion/`: the map: its layout, entities, textures and sky, the data its checks read, its download list and description, and
+  its previews.
 - `lib/`, `tools/`: the C++ code every map shares (generators and readers) and the helper programs (movement checker, BSP checker,
   preview renderer).
-- `previews/`: renders of the map.
 - `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
 - `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.
 - `sdhlt/`: the compilers. Not in git.

@@ -13,14 +13,12 @@ static double next_random(unsigned& s) {
     return s / 4294967296.;
 }
 
-static bool emissive(const std::string& t) { return t[0] == '~' || t.rfind("+0ap_btn", 0) == 0; }
-
 static bool translucent_entity(const Entity& e) {
     std::string c = e.cls();
     return c == "func_wall_toggle" || c == "func_illusionary" || (c == "func_wall" && e.get("rendermode") == "2");
 }
 
-Renderer::Renderer(const MapData& map, const Skybox& sky) : map(map), sky(sky) {
+Renderer::Renderer(const MapData& map, const Skybox& sky, const std::set<std::string>& glowing) : map(map), sky(sky), glowing(glowing) {
     pass.assign(map.brushes.size(), 0);
     std::vector<int> ix;
     for (size_t i = 0; i < map.brushes.size(); i++) {

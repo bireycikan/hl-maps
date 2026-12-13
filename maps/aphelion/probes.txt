@@ -1,0 +1,14 @@
+probe 0 -150 40 reactor pit
+probe 200 0 230 reactor bridge
+probe 0 520 230 control gallery
+probe 0 -480 230 charger deck
+probe 450 0 230 ring east
+probe -450 0 230 ring west
+probe 450 0 40 lower tunnel east
+probe -450 0 40 lower tunnel west
+probe 0 -480 420 upper deck
+probe 450 -200 420 upper balcony east
+probe 192 760 230 EVA pier
+probe 0 824 230 gauss island
+probe 592 0 200 lift east
+probe 0 -570 380 stairwell

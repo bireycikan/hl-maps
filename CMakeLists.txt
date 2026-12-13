@@ -20,6 +20,7 @@ add_library(hlmap STATIC
     lib/map_writer.cpp
     lib/mapfile.cpp
     lib/noise.cpp
+    lib/records.cpp
     lib/report.cpp
     lib/skybox.cpp
     lib/trace.cpp
@@ -30,19 +31,17 @@ add_executable(check_movement
     tools/movement/main.cpp
     tools/movement/physics.cpp
     tools/movement/checks.cpp
-    tools/movement/aphelion_routes.cpp)
+    tools/movement/routes.cpp)
 target_link_libraries(check_movement PRIVATE hlmap)
 
 add_executable(check_bsp
     tools/bsp/main.cpp
-    tools/bsp/checks.cpp
-    tools/bsp/aphelion_probes.cpp)
+    tools/bsp/checks.cpp)
 target_link_libraries(check_bsp PRIVATE hlmap)
 
 add_executable(render_previews
     tools/previews/main.cpp
-    tools/previews/render.cpp
-    tools/previews/aphelion_cameras.cpp)
+    tools/previews/render.cpp)
 target_link_libraries(render_previews PRIVATE hlmap)
 
 file(GLOB map_dirs LIST_DIRECTORIES true CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/maps/*)
