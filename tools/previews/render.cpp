@@ -124,7 +124,7 @@ void Renderer::cast(Vec o, Vec d, Hit& h, bool translucent, double tmin) const {
                 } else out = std::min(out, t);
             }
             if (miss || in > out || in <= tmin || in >= h.t || si < 0) continue;
-            if (S[si].tex == "NULL" && (translucent || map.ents[map.brushes[i].ent].cls() == "func_wall")) continue;
+            if (S[si].tex == "NULL") continue;
             if (S[si].tex[0] == '{') {
                 Vec p = o + d * in;
                 int u = (int)std::floor(dot(p, S[si].u) / S[si].su + S[si].ou), v = (int)std::floor(dot(p, S[si].v) / S[si].sv + S[si].ov);
@@ -235,13 +235,14 @@ Vec Renderer::shade(Vec o, Vec d, unsigned& seed) const {
         bool shown = e.cls() != "func_wall_toggle" || ((e.get("spawnflags") == "1") == breach);
         if (!shown) continue;
         Vec p = o + d * q->t;
-        if (std::atoi(e.get("rendermode").c_str()) == 0) {
+        int mode = std::atoi(e.get("rendermode").c_str());
+        if (mode == 0 || mode == 4) {
             c = lit(s, p + s.n * .2, seed);
             continue;
         }
         Vec t = texel(s, p);
         double a = std::atof(e.get("renderamt").c_str()) / 255;
-        c = e.get("rendermode") == "5" ? c + t * a : c * (1 - a) + t * a;
+        c = mode == 5 ? c + t * a : c * (1 - a) + t * a;
     }
     return c;
 }
