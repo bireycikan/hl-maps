@@ -11,6 +11,10 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
 
 ## Movement and triggers
 
+- A player runs at 270 units/s on a multiplayer server (`sv_maxspeed` in the game's `server.cfg` and `listenserver.cfg`).
+- Steps up to 18 units are walked. A jump rises 45 units; crouching in the air lifts the feet 18 more, so a crouch-jump reaches 63.
+- A fall hurts above 580 units/s, about 210 units of height. In multiplayer it costs 10 health whatever the height, unless `mp_falldamage 1`
+  is set. A deadly fall needs a `trigger_hurt`.
 - In the air a vertical `trigger_push` works as an acceleration against `sv_gravity` (800 by default). It lifts only if its speed is higher.
 - A vertical push does not lift a player standing on the ground.
 - A player touching two `trigger_push` volumes gets both pushes.
@@ -19,7 +23,8 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
 - Air control alone gives about 30 units/s.
 - `trigger_gravity` keeps its value after a player leaves it, so every way out needs a volume that sets it back. A player touching two
   volumes with different values gets either one.
-- A `func_door` with `wait` 0 or more opens again when someone blocks it. A wall that must close on time is a `func_wall_toggle`.
+- A `func_door` with `wait` 0 or more opens again when someone blocks it. A wall that must close on time is a `func_wall_toggle`. It
+  turns solid even around a player and holds them, so whoever stands in it must die as it closes.
 - A `multi_manager` holds 16 targets at most. A longer sequence continues in a second one.
 
 ## Spawns and items

@@ -1,7 +1,7 @@
 # veramar: design
 
-A tropical beach city at dusk, run by crime and lit by neon, for 6–14 players. The city, its businesses and its emblems are invented for this
-map. Its mechanics rely on the behavior described in [engine](../../docs/ENGINE.md).
+A tropical beach city at dusk, run by crime and lit by neon, for 6–14 players. Its mechanics rely on the behavior described in
+[engine](../../docs/ENGINE.md).
 
 ## Layout
 
@@ -55,11 +55,11 @@ The button works again 75 s after a press.
 
 - **Stashes are closed without the alarm:** no walk, jump or drop from outside reaches one, its way out included.
 - **Shutters are `func_wall_toggle`**, not `func_door`: they must close on time.
-- **The shutter damage fills exactly the six shutter frames** and lasts 0.4 s, so nobody is stuck in a closed shutter.
+- **The shutter damage fills exactly the six shutter frames**, lasts 0.4 s and kills through full armour, so nobody is stuck in a shutter.
 - **No place without a way back:** every basin has at least two stairs, and no gap beside a wall holds a player who falls into it.
 - **No spawn in a stash or a shutter frame.**
 - **Each shutter, chevron set, railing, palm and group of piles is its own entity:** they are far apart (the 48-leaf limit).
-- **Facades, sea walls and pylons stand at least 16 units from a sky wall:** one piece of wall cannot show sky and a texture.
+- **Facades, sea walls and pylons stand at least 16 units from a sky wall** ([making a map](../../docs/MAPS.md), Rules for every map).
 - **At most two switchable lights on a surface.** Only the vault doors have two.
 - **Long views stay broken** by buildings, vehicles and signs. The one long view on purpose is the viaduct's north lane, looking west over the
   swamp (1600 units).

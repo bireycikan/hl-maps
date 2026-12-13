@@ -11,9 +11,9 @@ Gemini is the designer: the concept, the layout, the mechanics and the item plac
 
 ## Calling Gemini
 
-Gemini runs through the Antigravity CLI (`agy`), signed in with my Google account. Make a new empty folder in the scratchpad, write each prompt to a file there, and run this in that folder with the Bash tool, timeout 600000:
+Gemini runs through the Antigravity CLI (`agy`), signed in with my Google account. Make a new empty folder in the scratchpad, write each prompt to a file there, and run this in that folder with the Bash tool, in the background: a full design takes 5 to 8 minutes.
 
-    agy --model gemini-4-neon-high --mode plan --sandbox --output-format json --print-timeout 9m < prompt-1.md > reply-1.json 2> reply-1.err
+    agy --model gemini-4-neon-high --mode plan --sandbox --output-format json --print-timeout 28m < prompt-1.md > reply-1.json 2> reply-1.err
 
 - The reply's `conversation_id` continues the same conversation: add `--conversation <id>` to every later call. Number the files by round.
 - A call worked when the exit code is 0, `status` is `SUCCESS` and `response` is not empty. Otherwise show me the error and stop. Not signed in: I run `agy` in a terminal myself. Quota used up (`agy usage`): tell me when it resets. Never switch to another model on your own; if the model's name is gone, list `agy models` and ask me.
@@ -27,7 +27,8 @@ Gemini runs through the Antigravity CLI (`agy`), signed in with my Google accoun
 1. **Read** `docs/MAPS.md`, `docs/ENGINE.md` and the `DESIGN.md` of every map. For a change to an existing map, read its `CHANGELOG.md` and layout code too.
 
 2. **Brief.** The first prompt holds:
-   - the topic in my words, translated, and whether it is a new map or a change;
+   - the topic, translated, and whether it is a new map or a change; a topic that names a game, a film or a brand becomes a description of its
+     mood, without the names, and the map an original place (`docs/MAPS.md`, The design);
    - the roles: Gemini designs, you audit, I decide;
    - what the project is: Half-Life Deathmatch maps built from axis-aligned rooms and simple prisms in C++, with generated textures and sky and stock sounds, sprites and models;
    - the full text of `docs/ENGINE.md`, the rules from `docs/MAPS.md`, and the existing designs, as what is known to work and what not to repeat;
@@ -35,12 +36,14 @@ Gemini runs through the Antigravity CLI (`agy`), signed in with my Google accoun
 
 3. **Exchange ideas.** Answer with your own view of each concept: what is strong, what breaks in the engine or in play, what you would combine or add. Ask Gemini to answer the objections, choose one concept and say why. Go another round only if a real question is still open.
 
-4. **Design.** Ask Gemini for the overall design in the shape of an existing `DESIGN.md`, in English: player count, axes and units, a table of areas with floor heights and sizes, every connection between areas, mechanics with their timing, spawns, weapons and items with their places, the look (textures, light, sky), stock files by name, the rules that must hold, and the design decisions with their reasons.
+4. **Design.** Ask Gemini for the overall design in the shape of an existing `DESIGN.md`, in English: player count, axes and units, a table of areas with floor heights and sizes, every connection between areas, mechanics with their timing, spawns, weapons and items with their places, the look (textures, light, sky), stock files by name, the rules that must hold, and the design decisions with their reasons. Ask for
+   every room, opening, solid, stair, spawn and item as a table with exact coordinates, so that a script can check them.
 
-5. **Audit.** Check the design yourself, with numbers, not impressions:
+5. **Audit.** Check the design yourself with a throwaway script in the scratchpad that reads the tables, not by impression. What Gemini says
+   about its own design (sight lines, clearances) is a claim until measured:
    - engine: every mechanic against `docs/ENGINE.md`; a behavior that is not there is a hypothesis, not a fact;
    - space: areas do not overlap by accident, floors and openings meet, a player fits, steps, jumps and lifts can be done with the movement checker's rules;
-   - play: no dead end without a reason, at least two ways out of the strong spots, no spawn in danger or in plain sight of a strong weapon, strong items spread out, the size fits the player count;
+   - play: no place without a way back, no way into a closed place, no dead end without a reason, long views broken, at least two ways out of the strong spots, no spawn in danger or in plain sight of a strong weapon, strong items spread out, the size fits the player count;
    - build: every part can be made with the code in `lib/`, and what cannot is named as new work;
    - project: the stock files exist in the game folder (read only), signs use letters the font has, nothing is copied from the game, and it is not another version of a map we have.
 

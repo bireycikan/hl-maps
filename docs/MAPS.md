@@ -4,8 +4,11 @@ A map is a folder in `maps/`. The build finds it by itself; the folder's name is
 
 ## The design
 
+A map is an original place: its names, signs, emblems and landmarks are invented for it. A topic that names a game, a film or a brand gives
+the mood only.
+
 Gemini makes the overall design of a map and Claude audits it; the user approves it before any code. In Claude Code: `/gemini <topic>`. The
-result is the map's `DESIGN.md`.
+result is the map's `DESIGN.md`. The build skips a folder that has no layout yet.
 
 ## The folder
 
@@ -30,12 +33,14 @@ is `<map>`.
 - Every texture, the tool textures (`sky`, `NULL`, `CLIP`, `AAATRIGGER`) included, is generated and embedded in the `.bsp`, so players need
   nothing but the `.bsp` and the sky.
 - Sounds, sprites and models are stock game files, used by name.
+- One face of an outdoor space has one texture, and a piece of wall between two spaces cannot show sky on one side and a texture on the
+  other. Building tops and facades are solids of their own, at least 16 units from a sky wall.
 - The sign font has the letters except Q, W and X, the digits 0–3, and `-`, `>`, `!`.
 
 ## The checks
 
 - **Movement checker:** reads the generated `.map` and moves a player through it with the GoldSrc movement rules (friction, air control,
-  step-up, gravity, the trigger volumes). It walks the routes and checks spawns, pickups and every target link.
+  step-up, gravity, the trigger volumes). It walks the routes and checks spawns, pickups and every target link. It cannot crouch.
 - **Compile:** a leak or a compiler warning stops the build, except the 48-leaf warning for triggers ([engine](ENGINE.md), Visibility).
 - **BSP checker:** reads the compiled `.bsp` the way the engine does: engine limits, embedded textures, links, spawns and pickups against
   the compiled hulls, the light at every spawn and probe, the sky faces and, read from the game folder, every sound and sprite. Alone:

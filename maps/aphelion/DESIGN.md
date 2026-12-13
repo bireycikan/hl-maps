@@ -52,6 +52,7 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
   clear the floor. Air control is too little to step onto the deck.
 - **Gravity 1 on every way out of the bay:** these volumes never touch the low-gravity volume.
 - **Shields are `func_wall_toggle`**, not `func_door`: they must close on time.
+- **The opening damage kills through full armour** (at least 300 in one hit): a survivor would be stuck in the shield.
 - **The breach push and damage volumes stay whole:** split, they would push and hurt a player twice where two meet.
 - **Each railing is its own `func_wall`:** together they spread over half the map and pass the 48-leaf limit.
 - **No spawn in the reactor bay:** a player spawning during a breach dies at once.
