@@ -1,80 +1,5 @@
-import random, struct, math, os, sys
-
-class Img:
-    def __init__(s, w, h, c=(0, 0, 0)):
-        assert w % 16 == 0 and h % 16 == 0
-        s.w, s.h = w, h
-        s.p = [list(c) for _ in range(w * h)]
-        s.mask = None
-    def rect(s, x0, y0, x1, y1, c, a=1.0):
-        for y in range(max(0, int(y0)), min(s.h, int(y1))):
-            for x in range(max(0, int(x0)), min(s.w, int(x1))):
-                q = s.p[y * s.w + x]
-                for i in range(3): q[i] += (c[i] - q[i]) * a
-    def shade(s, x0, y0, x1, y1, k):
-        for y in range(max(0, int(y0)), min(s.h, int(y1))):
-            for x in range(max(0, int(x0)), min(s.w, int(x1))):
-                q = s.p[y * s.w + x]
-                for i in range(3): q[i] *= k
-    def bevel(s, x0, y0, x1, y1, hi=1.35, lo=0.6):
-        s.shade(x0, y0, x1, y0 + 1, hi); s.shade(x0, y0 + 1, x0 + 1, y1, hi)
-        s.shade(x0, y1 - 1, x1, y1, lo); s.shade(x1 - 1, y0, x1, y1 - 1, lo)
-    def plate(s, x0, y0, x1, y1, c, rivets=True, inset=False):
-        s.rect(x0, y0, x1, y1, c)
-        s.bevel(x0, y0, x1, y1, *((0.6, 1.35) if inset else (1.35, 0.6)))
-        if rivets and x1 - x0 > 20 and y1 - y0 > 20:
-            for x in (x0 + 4, x1 - 6):
-                for y in (y0 + 4, y1 - 6):
-                    s.shade(x, y, x + 2, y + 2, 1.5); s.shade(x + 1, y + 1, x + 2, y + 2, 0.45)
-    def grime(s, seed, amt=0.10, streaks=10):
-        r = random.Random(seed)
-        grids = []
-        for n in (4, 8, 16):
-            grids.append((n, [[r.random() for _ in range(n)] for _ in range(n)]))
-        for y in range(s.h):
-            for x in range(s.w):
-                v = 0
-                for k, (n, g) in enumerate(grids):
-                    fx, fy = x / s.w * n, y / s.h * n
-                    ix, iy = int(fx), int(fy); tx, ty = fx - ix, fy - iy
-                    tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty)
-                    a = g[iy % n][ix % n]; b = g[iy % n][(ix + 1) % n]
-                    c = g[(iy + 1) % n][ix % n]; d = g[(iy + 1) % n][(ix + 1) % n]
-                    v += ((a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty - .5) / (k + 1)
-                f = 1 + v * amt * 2 + (r.random() - .5) * amt * .7
-                q = s.p[y * s.w + x]
-                for i in range(3): q[i] *= f
-        for _ in range(streaks):
-            x = r.randrange(s.w); y = r.randrange(s.h); L = r.randrange(10, 50)
-            for k in range(L):
-                if y + k < s.h:
-                    q = s.p[(y + k) * s.w + x]
-                    f = 1 - .18 * (1 - k / L)
-                    for i in range(3): q[i] *= f
-    def glow(s, cx, cy, rad, c, a=1.0):
-        for y in range(s.h):
-            for x in range(s.w):
-                d = math.hypot(x - cx, y - cy) / rad
-                if d < 1:
-                    k = (1 - d) ** 2 * a; q = s.p[y * s.w + x]
-                    for i in range(3): q[i] += c[i] * k
-    def text(s, x, y, t, c, sc=2):
-        for ch in t:
-            for r, row in enumerate(FONT[ch]):
-                for b in range(5):
-                    if row >> (4 - b) & 1:
-                        s.rect(x + b * sc, y + r * sc, x + (b + 1) * sc, y + (r + 1) * sc, c)
-            x += 6 * sc
-
-FONT = {k: v for k, v in {
- ' ': (0,)*7, 'A': (14,17,17,31,17,17,17), 'E': (31,16,16,30,16,16,31), 'H': (17,17,17,31,17,17,17),
- 'I': (14,4,4,4,4,4,14), 'K': (17,18,20,24,20,18,17), 'L': (16,16,16,16,16,16,31), 'M': (17,27,21,21,17,17,17),
- 'N': (17,25,21,19,17,17,17), 'O': (14,17,17,17,17,17,14), 'P': (30,17,17,30,16,16,16), 'R': (30,17,17,30,20,18,17),
- 'S': (15,16,16,14,1,1,30), 'T': (31,4,4,4,4,4,4), 'U': (17,17,17,17,17,17,14), 'V': (17,17,17,17,17,10,4),
- 'Y': (17,17,10,4,4,4,4), 'C': (14,17,16,16,16,17,14), 'D': (30,17,17,17,17,17,30), 'G': (14,17,16,23,17,17,14),
- 'B': (30,17,17,30,17,17,30), 'F': (31,16,16,30,16,16,16), 'J': (7,2,2,2,2,18,12), 'Z': (31,1,2,4,8,16,31), '0': (14,17,19,21,25,17,14),
- '1': (4,12,4,4,4,4,14), '2': (14,17,1,6,8,16,31), '3': (30,1,1,14,1,1,30), '-': (0,0,0,31,0,0,0),
- '>': (8,4,2,1,2,4,8), '!': (4,4,4,4,4,0,4)}.items()}
+import math, random
+from hlmap.textures import Img, tool_textures
 
 SLATE, SLATE2, TITAN = (62, 74, 92), (46, 55, 70), (128, 140, 156)
 DARK, AMBER, CYAN, RED = (24, 28, 36), (236, 132, 34), (40, 214, 255), (255, 48, 44)
@@ -274,11 +199,7 @@ def tex_rail():
     t.shade(0, 4, 64, 5, .6)
     return t
 
-def flat(c, n=16):
-    t = Img(n, n, c)
-    return t
-
-def build_set():
+def textures():
     T = {}
     for i, z in enumerate('nsew'):
         T['ap_wall_' + z] = tex_wall(z, 10 + i); T['ap_wallv_' + z] = tex_wall(z, 20 + i, True)
@@ -295,80 +216,6 @@ def build_set():
         'ap_sg_reactor': tex_sign('REACTOR', CYAN), 'ap_sg_airlock': tex_sign('AIRLOCK', (230, 240, 255)),
         'ap_sg_lift': tex_sign('LIFT', ZONES['e']), 'ap_sg_control': tex_sign('CONTROL', ZONES['n']),
         'ap_sg_charge': tex_sign('CHARGERS', ZONES['s']), 'ap_sg_upper': tex_sign('UPPER DECK', ZONES['w']),
-        'sky': flat((60, 120, 200)), 'NULL': flat((255, 0, 255)), 'AAATRIGGER': flat((220, 120, 20)),
-        'CLIP': flat((200, 40, 40)),
     })
+    T.update(tool_textures())
     return T
-
-def quantize(px, n):
-    from collections import Counter
-    cnt = Counter(tuple(min(255, max(0, int(round(v)))) for v in q) for q in px)
-    boxes = [list(cnt.items())]
-    def spread(b):
-        return max((max(c[0][i] for c in b) - min(c[0][i] for c in b), i) for i in range(3))
-    scored = [(spread(boxes[0]), boxes[0])]
-    while len(scored) < n:
-        k = max(range(len(scored)), key=lambda j: scored[j][0][0] * (sum(c[1] for c in scored[j][1]) ** .35))
-        (sp, ax), b = scored[k]
-        if sp == 0: break
-        b.sort(key=lambda c: c[0][ax]); tot = sum(c[1] for c in b); acc = 0
-        for m in range(1, len(b)):
-            acc += b[m - 1][1]
-            if acc * 2 >= tot: break
-        scored[k] = (spread(b[:m]), b[:m]); scored.append((spread(b[m:]), b[m:]))
-    pal, lut = [], {}
-    for _, b in scored:
-        tot = sum(c[1] for c in b)
-        col = tuple(int(round(sum(c[0][i] * c[1] for c in b) / tot)) for i in range(3))
-        for c in b: lut[c[0]] = len(pal)
-        pal.append(col)
-    return pal, lut
-
-def miptex(name, t):
-    n = 255 if t.mask else 256
-    src = [q for i, q in enumerate(t.p) if not (t.mask and t.mask[i])]
-    pal, _ = quantize(src, n)
-    cache = {}
-    def near(q):
-        k = tuple(min(255, max(0, int(round(v)))) for v in q)
-        if k not in cache:
-            cache[k] = min(range(len(pal)), key=lambda i: sum((pal[i][j] - k[j]) ** 2 for j in range(3)))
-        return cache[k]
-    levels = []
-    for m in range(4):
-        s = 1 << m; out = bytearray()
-        for y in range(0, t.h, s):
-            for x in range(0, t.w, s):
-                cells = [(yy * t.w + xx) for yy in range(y, y + s) for xx in range(x, x + s)]
-                if t.mask:
-                    op = [c for c in cells if not t.mask[c]]
-                    if len(op) * 2 < len(cells): out.append(255); continue
-                    cells = op
-                out.append(near([sum(t.p[c][i] for c in cells) / len(cells) for i in range(3)]))
-        levels.append(bytes(out))
-    pal = pal + [(0, 0, 0)] * (256 - len(pal))
-    if t.mask: pal[255] = (0, 0, 255)
-    off, o = [], 40
-    for l in levels: off.append(o); o += len(l)
-    d = struct.pack('<16sII4I', name.encode(), t.w, t.h, *off) + b''.join(levels)
-    d += struct.pack('<H', 256) + bytes(v for c in pal for v in c)
-    d += b'\0' * (-len(d) % 4)
-    return d, pal, levels[0]
-
-def write_wad(T, path, rawdir):
-    os.makedirs(rawdir, exist_ok=True)
-    body, ents, pos = b'', [], 12
-    for name, t in T.items():
-        assert len(name) <= 15, name
-        d, pal, l0 = miptex(name, t)
-        ents.append(struct.pack('<iiibbh16s', pos, len(d), len(d), 0x43, 0, 0, name.encode()))
-        body += d; pos += len(d)
-        with open(os.path.join(rawdir, name.replace('~', 'T_').replace('+', 'P_').replace('{', 'M_') + '.ppm'), 'wb') as f:
-            f.write(b'P6\n%d %d\n255\n' % (t.w, t.h) + bytes(v for i in l0 for v in pal[i]))
-    with open(path, 'wb') as f:
-        f.write(struct.pack('<4sii', b'WAD3', len(ents), pos) + body + b''.join(ents))
-    return pos
-
-if __name__ == '__main__':
-    T = build_set(); n = write_wad(T, sys.argv[1], sys.argv[2])
-    print(f'{len(T)} textures, {n / 1024:.0f} KiB ->', sys.argv[1])

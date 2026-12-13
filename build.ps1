@@ -101,11 +101,11 @@ function New-ReleaseZip([string]$tag) {
 $py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
 if (-not $Game) { $Game = Find-Game }
 $tag = if ($Package) { Get-ReleaseTag } else { "" }
-if (Test-Path build\valve) { Remove-Item build\valve -Recurse -Force }
+foreach ($d in "build\valve", "build\tex") { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx\env | Out-Null
 
-Run $py @("src\textures.py", "build\aphelion.wad", "build\tex")
-Run $py @("src\build_map.py", "build\aphelion.map")
+Run $py @("-m", "hlmap", "textures", "aphelion", "build\aphelion.wad", "build\tex")
+Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.map")
 Build-Cpp src\check.cpp build\check.exe
 Run build\check.exe @("build\aphelion.map", "build\tex")
 Build-Cpp src\sky.cpp build\sky.exe

@@ -19,8 +19,6 @@ written to the game install, and compiled files live only in releases.
 
 Each step is one commit and passes its check and the build before the next starts.
 
-2. **Shared library and map folder.** Split the map and texture generators into `hlmap/` and `maps/aphelion/`. Check: the generated
-   `.map` and `.wad` are byte for byte the same as before.
 3. **Sky in Python.** Check: the sky faces match the C++ generator's, or the largest pixel difference is reported. Both run times are
    measured.
 4. **Movement checker in Python.** The aphelion routes (lifts, stairs, EVA, low gravity, breach) go into the map folder. Check: every

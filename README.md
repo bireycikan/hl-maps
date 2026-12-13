@@ -66,8 +66,9 @@ The build log is `build\aphelion.log`.
 
 ## Files
 
-- `src/`: the generators of the textures, the map and the sky, and the checks.
-- `maps/aphelion/`: the map's download list and description.
+- `hlmap/`: the generator code every map shares.
+- `maps/aphelion/`: the map: its layout, entities and textures, its download list and description.
+- `src/`: the sky generator and the checks.
 - `previews/`: renders of the map.
 - `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
 - `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.

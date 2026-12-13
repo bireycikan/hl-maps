@@ -20,8 +20,9 @@ aphelion: a Half-Life (GoldSrc) Deathmatch map for the user and their friends, g
 
 Folders:
 
-- `src/`: the generators (textures, map, sky) and the checks (movement, compiled map).
-- `maps/aphelion/`: the map's hand-written files that go into the game with it: its download list and description.
+- `hlmap/`: the generators' code shared by every map: geometry, the room carver, the `.map` writer, texture drawing and the WAD writer.
+- `maps/aphelion/`: one map: its layout and entities, its textures, and the hand-written files that go into the game with it (download list and description).
+- `src/`: the sky generator and the checks (movement, compiled map).
 - `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
 - `previews/`: renders of the map made by the movement checker, not game screenshots.
 - `docs/`: docs beyond the root files (Docs).
