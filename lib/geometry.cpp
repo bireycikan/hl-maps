@@ -15,6 +15,16 @@ static std::map<std::string, std::pair<int, int>> texture_sizes;
 
 void set_texture_sizes(const std::map<std::string, std::pair<int, int>>& sizes) { texture_sizes = sizes; }
 
+Skin& Skin::sides(Tex t) {
+    side = std::move(t);
+    return *this;
+}
+
+Skin& Skin::face(Face f, Tex t) {
+    faces.insert_or_assign(f, std::move(t));
+    return *this;
+}
+
 const Tex& Skin::pick(Face f) const {
     if (auto it = faces.find(f); it != faces.end()) return it->second;
     bool horizontal = f != Face::PosZ && f != Face::NegZ;

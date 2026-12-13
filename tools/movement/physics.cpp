@@ -45,9 +45,14 @@ void Sim::touch(Player& p, bool breach) const {
         case TriggerKind::BreachPush:
             if (breach) p.push += t.value;
             break;
-        case TriggerKind::Gravity: p.gravity = t.value; break;
-        case TriggerKind::Fatal: p.dead = true; break;
-        case TriggerKind::None: break;
+        case TriggerKind::Gravity:
+            p.gravity = t.value;
+            break;
+        case TriggerKind::Fatal:
+            p.dead = true;
+            break;
+        case TriggerKind::None:
+            break;
         }
     }
 }

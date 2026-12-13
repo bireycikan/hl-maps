@@ -4,7 +4,7 @@ Half-Life Deathmatch maps generated from code: C++ writes the layout, the textur
 map before it is played.
 
 | Map | Players | What it is |
-|---|---|---|
+| --- | --- | --- |
 | [aphelion](maps/aphelion/DESIGN.md) | 2–10 | A station orbiting a shattered moon. A button opens the reactor bay to space, and whoever is still inside eight seconds later dies |
 
 ![aphelion, the reactor bay](maps/aphelion/previews/1_reactor.jpg)

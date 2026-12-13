@@ -8,7 +8,7 @@ The origin is the centre of the reactor pit floor; +Y is north, towards the cont
 One storey is 192 units: the pit and the lower tunnels are at z 0, the main ring at z 192, the upper deck at z 384.
 
 | Area | Floor z | What is there |
-|---|---|---|
+| --- | --- | --- |
 | Reactor bay, pit | 0 | Low gravity, long jump, two batteries. Four fuel cells (64 high) are the steps up to the bridges |
 | Reactor bay, bridges | 192 | Four bridges round the reactor pylon. RPG on the south bridge, its ammo on the north one |
 | Lower tunnels, east and west | 0 | 357 (east), shotgun and satchel (west). Stairs up to the ring, a lift up to the upper deck |
@@ -24,12 +24,12 @@ Spawns: 15, on the ring, in the lower tunnels, in the control gallery, on the ch
 The button in the control gallery opens the reactor bay to space. It works again 60 s after a press.
 
 | Time | What happens |
-|---|---|
+| --- | --- |
 | 0 s | Siren, red alarm lights, "HULL BREACH!  LEAVE THE REACTOR BAY" |
 | 5 s | "SHIELDS CLOSING: 3 SECONDS" |
-| 8 s | Shields close every opening of the bay and the containment field closes its top; a wind sound and a screen shake start; anyone in an opening takes 500 damage |
+| 8 s | Shields close every opening of the bay and the containment field closes its top; a wind sound and a screen shake start; anyone in an opening takes 250 damage once |
 | 8.4 s | The opening damage stops; everyone in the bay is pushed up towards the field at 1500 |
-| 9.2 s | Everyone in the bay takes 150 damage until it ends |
+| 9.2 s | Everyone in the bay takes 75 damage every half second |
 | 13.5 s | The push and the damage stop; siren and wind stop |
 | 14.1 s | Shields lower, alarm lights go out, "PRESSURE RESTORED" |
 

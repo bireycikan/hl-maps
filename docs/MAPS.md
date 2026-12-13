@@ -5,7 +5,7 @@ A map is a folder in `maps/`. The build finds it by itself; the folder's name is
 ## The folder
 
 | File | What it holds |
-|---|---|
+| --- | --- |
 | `layout.cpp` | Rooms, details and entities: `build_map()` |
 | `textures.cpp` | The map's textures: `map_textures()` |
 | `sky.cpp` | The color of the sky in a direction: `sky_shade()` |
@@ -55,7 +55,7 @@ name is lit, and each `func_wall_toggle` changes from how it starts.
 **`routes.txt`:** a route starts with `check <name>` (its `expect` must hold at the end) or `report <name>` (prints where it ends).
 
 | Line | Meaning |
-|---|---|
+| --- | --- |
 | `start <x> <y> <z>` | The player's origin, 36 units above the feet |
 | `time <seconds>` | How long the route runs, 4 by default |
 | `breach` | Runs with the switch on |

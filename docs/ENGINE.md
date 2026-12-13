@@ -13,6 +13,8 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
 - In the air a vertical `trigger_push` works as an acceleration against `sv_gravity` (800 by default). It lifts only if its speed is higher.
 - A vertical push does not lift a player standing on the ground.
 - A player touching two `trigger_push` volumes gets both pushes.
+- A `trigger_hurt` deals half its `dmg` every half second, the first half at the first touch. Two of them touching a player both hurt.
+- Armour takes 80% of a hit, one point for every two of damage, until it runs out. Fall (32) and drown damage ignore it.
 - Air control alone gives about 30 units/s.
 - `trigger_gravity` keeps its value after a player leaves it, so every way out needs a volume that sets it back. A player touching two
   volumes with different values gets either one.
@@ -37,6 +39,11 @@ How GoldSrc, the Half-Life game code and the SDHLT compilers behave where a map 
   who cannot see it. So brushes far apart are separate entities.
 - The compiler warns about this limit for large triggers too. Harmless: triggers are invisible (`EF_NODRAW`) and the game skips them before
   the visibility test.
+
+## Compilers
+
+- The same map source does not compile to the same `.bsp` bytes twice; the leaf count changes a little too. Different hashes do not mean a
+  different map: compare the entities, or the generated `.map`.
 
 ## Sounds
 

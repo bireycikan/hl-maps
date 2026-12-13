@@ -32,10 +32,10 @@ public:
     Skin() = default;
     Skin(Tex all) : rest(std::move(all)) {}
     Skin(const char* all) : Skin(Tex(all)) {}
-    Skin& sides(Tex t) { side = std::move(t); return *this; }
+    Skin& sides(Tex t);
     Skin& top(Tex t) { return face(Face::PosZ, std::move(t)); }
     Skin& bottom(Tex t) { return face(Face::NegZ, std::move(t)); }
-    Skin& face(Face f, Tex t) { faces.insert_or_assign(f, std::move(t)); return *this; }
+    Skin& face(Face f, Tex t);
     const Tex& pick(Face f) const;
     const Tex& pick_slanted() const;
 
