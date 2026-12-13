@@ -33,6 +33,8 @@ order. The map runs in multiplayer when the HUD shows health and armour and the 
   Do the same stepping in from the ring.
 - [ ] Stairs: climb the three stairs (east tunnel to the ring, west tunnel to the ring, charger deck to the upper deck) without jumping. No
   snagging on any step.
+- [ ] Railings: on the ring above both lower-tunnel stairs and on the upper deck above the south stairs, every railing shows from near and far
+  and none flickers or vanishes while you walk past.
 - [ ] Low gravity: in the pit, jumps float. Jump onto a fuel cell, then onto a bridge. Leave the bay to the ring, to a lower tunnel and to the
   upper deck: jumps are normal again in each.
 - [ ] EVA: from each pier, jump to the gauss island; you land on it. Walk off a pier without jumping: you die.

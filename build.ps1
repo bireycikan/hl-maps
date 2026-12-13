@@ -125,6 +125,8 @@ try {
         if ((Test-Path $f) -and (Get-Item $f).Length -gt 0) { throw "The map leaks, see build\$f" }
     }
     if (-not (Test-Path aphelion.bsp)) { throw "aphelion.bsp was not produced, see build\aphelion.log" }
+    $warnings = @(Select-String -Path aphelion.log -Pattern "^Warning:" | Where-Object { $_.Line -notmatch "\(trigger_\w+\) bbox overlaps" })
+    if ($warnings.Count) { $warnings | ForEach-Object { Write-Host "  $($_.Line)" -ForegroundColor Red }; throw "The map compilers gave $($warnings.Count) warnings" }
 } finally { Pop-Location }
 
 Copy-Item build\aphelion.bsp build\valve\maps\

@@ -71,7 +71,7 @@ All from the repo root in PowerShell (or `powershell -ExecutionPolicy Bypass -Fi
 
 Every step passes these gates:
 
-- `build.ps1` passes: the movement checks, a compile without a leak and the BSP checks.
+- `build.ps1` passes: the movement checks, a compile without a leak or a warning (the leaf warning for triggers excepted, [design](docs/DESIGN.md), Engine behavior) and the BSP checks.
 - The comments the diff adds keep the comment rule (Code rules).
 - What the change does in game is an in-game check in the TODO (critical rule 5).
 

@@ -228,7 +228,7 @@ struct Aphelion {
 
     void entities() {
         m.ent("func_detail", detail, {{"zhlt_detaillevel", "1"}});
-        m.ent("func_wall", rails, {{"rendermode", "4"}, {"renderamt", "255"}});
+        for (auto& r : rails) m.ent("func_wall", {r}, {{"rendermode", "4"}, {"renderamt", "255"}});
         m.ent("func_wall", {box({-80, 622, 240, 80, 626, 304}, Skin("NULL").face(Face::PosY, "ap_glass").face(Face::NegY, "ap_glass"))},
               {{"rendermode", "2"}, {"renderamt", "70"}});
         m.ent("func_wall", {box({-160, -512, 536, 160, -416, 540}, Skin("ap_glass").sides("NULL"))}, {{"rendermode", "2"}, {"renderamt", "50"}});

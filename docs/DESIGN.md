@@ -74,8 +74,10 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
   centred 18 units up. An item that starts inside a wall is removed ("fell out of level").
 - A model is lit with the floor lightmap straight below it (style 0). The alarm lights keep their own lightmaps, black where they do not reach.
 - `Can't init info_texlights` in the console is harmless: `info_texlights` sets the light of glowing textures at compile time and the game skips it.
-- The compiler warns that five entities overlap more than 48 leaves (railings, the breach push and damage volumes, two gravity volumes). The
-  engine then uses a simpler visibility test for them; harmless.
+- The engine keeps at most 48 leaves an entity touches; past that it tests the entity's visibility more coarsely and sends it to players who
+  cannot see it. So each railing is its own `func_wall`. The compiler gives this warning for four large triggers too (breach push and damage,
+  two gravity volumes): harmless, because triggers are invisible (`EF_NODRAW`) and the game skips them before the visibility test. They
+  stay whole: a player touching two `trigger_push` volumes gets both pushes.
 
 ## How the checks work
 
