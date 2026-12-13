@@ -34,8 +34,7 @@ The images in `previews/` are renders from the build, not game screenshots. Layo
 
 Windows only. The project is built, checked and played on Windows.
 
-- **Python 3** from [python.org](https://www.python.org/downloads/), with the `py` launcher. No packages.
-- **MSYS2** in `C:\msys64` from [msys2.org](https://www.msys2.org/), with clang, CMake and Ninja for the checks written in C++: in the MSYS2
+- **MSYS2** in `C:\msys64` from [msys2.org](https://www.msys2.org/), with clang, CMake and Ninja, which build the project's C++: in the MSYS2
   shell, `pacman -S mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja`.
 - **SDHLT 1.3.1**, the map compilers: unzip `sdhlt-v1.3.1.zip` from its
   [release](https://github.com/seedee/SDHLT/releases/tag/v1.3.1) into `sdhlt\` in the repo, so that
@@ -66,8 +65,8 @@ The build log is `build\aphelion.log`.
 ## Files
 
 - `maps/aphelion/`: the map: its layout, entities, textures and sky, its download list and description.
-- `lib/`, `tools/`: the C++ code every map shares (generators and readers) and the helper programs (movement checker, preview renderer).
-- `src/`: the BSP checker.
+- `lib/`, `tools/`: the C++ code every map shares (generators and readers) and the helper programs (movement checker, BSP checker,
+  preview renderer).
 - `previews/`: renders of the map.
 - `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
 - `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.

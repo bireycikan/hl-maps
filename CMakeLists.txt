@@ -12,6 +12,7 @@ add_compile_options(-Wall -Werror)
 add_link_options(-static)
 
 add_library(hlmap STATIC
+    lib/bsp.cpp
     lib/canvas.cpp
     lib/carver.cpp
     lib/geometry.cpp
@@ -31,6 +32,12 @@ add_executable(check_movement
     tools/movement/checks.cpp
     tools/movement/aphelion_routes.cpp)
 target_link_libraries(check_movement PRIVATE hlmap)
+
+add_executable(check_bsp
+    tools/bsp/main.cpp
+    tools/bsp/checks.cpp
+    tools/bsp/aphelion_probes.cpp)
+target_link_libraries(check_bsp PRIVATE hlmap)
 
 add_executable(render_previews
     tools/previews/main.cpp

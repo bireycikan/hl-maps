@@ -101,7 +101,6 @@ function New-ReleaseZip([string]$tag) {
     Write-Host "Release zip: $zip" -ForegroundColor Green
 }
 
-$py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
 if (-not $Game) { $Game = Find-Game }
 $tag = if ($Package) { Get-ReleaseTag } else { "" }
 foreach ($d in "build\valve", "build\tex") { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
@@ -129,9 +128,9 @@ try {
 } finally { Pop-Location }
 
 Copy-Item build\aphelion.bsp build\valve\maps\
-$check = @("src\check_bsp.py", "build\valve\maps\aphelion.bsp")
+$check = @("build\valve\maps\aphelion.bsp")
 if ($Game) { $check += $Game } else { Write-Host "Half-Life not found: sounds and sprites are not checked." -ForegroundColor Yellow }
-Run $py $check
+Run build\cpp\check_bsp.exe $check
 if (Test-Path dist) { Remove-Item dist -Recurse -Force }
 New-Item -ItemType Directory -Force dist | Out-Null
 Copy-Item build\valve dist\valve -Recurse

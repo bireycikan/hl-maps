@@ -10,8 +10,8 @@ Check the git state: the branch (`main`, the only one), uncommitted changes, loc
 
 Check the build state:
 
-- the tools: `py` (Python 3), `clang++.exe`, `cmake.exe` and `ninja.exe` in `C:\msys64\clang64\bin`, the SDHLT compilers in `sdhlt\sdhlt-v1.3.1\tools\Win64\`, and the Half-Life install the build finds through Steam;
-- whether `dist/valve`, the generated map source and textures in `build/` and the compiled C++ programs in `build/cpp/` are older than the code under `lib/`, `tools/` and `src/`, the map's files under `maps/`, or the build script;
+- the tools: `clang++.exe`, `cmake.exe` and `ninja.exe` in `C:\msys64\clang64\bin`, the SDHLT compilers in `sdhlt\sdhlt-v1.3.1\tools\Win64\`, and the Half-Life install the build finds through Steam;
+- whether `dist/valve`, the generated map source and textures in `build/` and the compiled C++ programs in `build/cpp/` are older than the code under `lib/` and `tools/`, the map's files under `maps/`, or the build script;
 - whether the map in the game's `valve` folder is the same as `dist/valve` (compare the files' hashes, read only);
 - logs: `build\aphelion.log` from the last compile, and `qconsole.log` in the Half-Life folder if I played with `-condebug`. Read them and name their errors and warnings.
 
