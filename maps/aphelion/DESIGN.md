@@ -27,7 +27,7 @@ The button in the control gallery opens the reactor bay to space. It works again
 | --- | --- |
 | 0 s | Siren, red alarm lights, "HULL BREACH!  LEAVE THE REACTOR BAY" |
 | 5 s | "SHIELDS CLOSING: 3 SECONDS" |
-| 8 s | Shields close every opening of the bay and the containment field closes its top; a wind sound and a screen shake start; anyone in an opening takes 250 damage once |
+| 8 s | Shields close every opening of the bay and the containment field closes its top; a wind sound and a screen shake start; anyone in an opening takes 1000 damage once |
 | 8.4 s | The opening damage stops; everyone in the bay is pushed up towards the field at 1500 |
 | 9.2 s | Everyone in the bay takes 75 damage every half second |
 | 13.5 s | The push and the damage stop; siren and wind stop |

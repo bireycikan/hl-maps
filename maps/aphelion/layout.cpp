@@ -253,7 +253,7 @@ struct Aphelion {
                 hurts.push_back(box(thin(b, 16), "AAATRIGGER"));
             }
             m.ent("func_wall_toggle", shields, {{"targetname", "shield_bay"}, {"spawnflags", "1"}, {"rendermode", "5"}, {"renderamt", "190"}});
-            m.ent("trigger_hurt", hurts, {{"targetname", "hurt_door"}, {"spawnflags", "2"}, {"dmg", "500"}, {"damagetype", "0"}});
+            m.ent("trigger_hurt", hurts, {{"targetname", "hurt_door"}, {"spawnflags", "2"}, {"dmg", "2000"}, {"damagetype", "0"}});
         }
         m.ent("func_wall_toggle", {prism(octagon(304, 92), 'z', 612, 616, Skin("ap_field").sides("NULL"))},
               {{"targetname", "field_top"}, {"rendermode", "5"}, {"renderamt", "50"}});

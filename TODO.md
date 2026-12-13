@@ -2,9 +2,6 @@
 
 ## Open
 
-- [ ] Bug: a player with 100 health and more than 75 armour survives a closing shield in a doorway and can be stuck in it until the shields
-  lower. The opening damage hits once for 250 and armour takes part of it (worked out from the SDK source, not seen in game). Proposed:
-  raise `dmg` of `hurt_door` from 500 to 2000. Do it before the in-game check of the doorway.
 - [ ] VS Code: after a window reload the C++ files show no errors. The user looks; if errors remain, the file and the message go to Claude.
 - [ ] aphelion's first release, once its version is decided (User decisions): the release steps in CLAUDE.md (Git) (M3).
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
