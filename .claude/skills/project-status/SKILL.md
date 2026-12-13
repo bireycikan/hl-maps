@@ -11,7 +11,7 @@ Check the git state: the branch (`main`, the only one), uncommitted changes, loc
 Check the build state:
 
 - the tools: `py` (Python 3), `clang++.exe`, `cmake.exe` and `ninja.exe` in `C:\msys64\clang64\bin`, the SDHLT compilers in `sdhlt\sdhlt-v1.3.1\tools\Win64\`, and the Half-Life install the build finds through Steam;
-- whether `dist/valve`, the generated map source and textures in `build/` and the compiled C++ programs in `build/cpp/` are older than the code under `hlmap/` and `src/`, the map's files under `maps/`, or the build script;
+- whether `dist/valve`, the generated map source and textures in `build/` and the compiled C++ programs in `build/cpp/` are older than the code under `hlmap/`, `lib/`, `tools/` and `src/`, the map's files under `maps/`, or the build script;
 - whether the map in the game's `valve` folder is the same as `dist/valve` (compare the files' hashes, read only);
 - logs: `build\aphelion.log` from the last compile, and `qconsole.log` in the Half-Life folder if I played with `-condebug`. Read them and name their errors and warnings.
 
@@ -20,7 +20,7 @@ Determine the current project state: which milestone or plan step we are in, the
 Before writing any code, briefly report the work ahead and the open gaps:
 
 - incomplete acceptance criteria;
-- unrun gates from CLAUDE.md: `build.ps1`, C++ warnings, comments the diff adds outside the comment rule, previews not rendered again after a change to what players see;
+- unrun gates from CLAUDE.md: `build.ps1`, C++ warnings, comments the diff adds outside the comment rule;
 - docs out of sync with the code, and hypotheses the current step relies on;
 - code that breaks the CLAUDE.md code rules: comments, non-English text, a generator that no longer writes the same bytes on every run, hand edits to generated files;
 - in-game checks waiting for me;

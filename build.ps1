@@ -1,5 +1,4 @@
 param(
-    [switch]$Previews,
     [switch]$Package,
     [string]$Tools = "sdhlt\sdhlt-v1.3.1\tools\Win64",
     [string]$Clang = "C:\msys64\clang64\bin",
@@ -111,8 +110,8 @@ New-Item -ItemType Directory -Force build\tex, build\valve\maps, build\valve\gfx
 Run $py @("-m", "hlmap", "textures", "aphelion", "build\aphelion.wad", "build\tex")
 Run $py @("-m", "hlmap", "map", "aphelion", "build\aphelion.map")
 Build-Cpp
-Run build\cpp\check.exe @("build\aphelion.map", "build\tex")
-Run build\cpp\sky.exe @("build\valve\gfx\env\aphelion")
+Run build\cpp\check_movement.exe @("build\aphelion.map", "build\tex")
+Run build\cpp\aphelion.exe @("sky", "build\valve\gfx\env\aphelion")
 Copy-Item maps\aphelion\aphelion.res, maps\aphelion\aphelion.txt build\valve\maps\
 
 $csg = Get-Tool "sdHLCSG"; $bsp = Get-Tool "sdHLBSP"; $vis = Get-Tool "sdHLVIS"; $rad = Get-Tool "sdHLRAD"
@@ -137,11 +136,10 @@ if (Test-Path dist) { Remove-Item dist -Recurse -Force }
 New-Item -ItemType Directory -Force dist | Out-Null
 Copy-Item build\valve dist\valve -Recurse
 
-if ($Previews) {
-    New-Item -ItemType Directory -Force build\previews, previews | Out-Null
-    Run build\cpp\check.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews", "800", "4", "12")
-    Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "previews\$($_.BaseName).jpg" }
-}
+if (Test-Path build\previews) { Remove-Item build\previews -Recurse -Force }
+New-Item -ItemType Directory -Force build\previews, previews | Out-Null
+Run build\cpp\render_previews.exe @("build\aphelion.map", "build\tex", "build\valve\gfx\env\aphelion", "build\previews")
+Get-ChildItem build\previews -Filter *.ppm | ForEach-Object { Save-Jpeg $_.FullName "previews\$($_.BaseName).jpg" }
 
 if ($Package) { New-ReleaseZip $tag }
 $target = if ($Game) { $Game } else { "the Half-Life folder's valve folder" }

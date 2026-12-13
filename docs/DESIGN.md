@@ -81,7 +81,9 @@ A player walks into the shaft and is carried straight to the upper deck, then pu
 
 - **Movement checker:** reads the generated `.map`, rebuilds the brushes and moves a player through the map with the GoldSrc movement rules
   (friction, air control, step-up, gravity, the trigger volumes). It walks the lifts, the stairs, the EVA jumps and the low-gravity route, checks
-  spawns and pickups and every target link. It also ray-traces the images in `previews/`: they are renders, not game screenshots.
+  spawns and pickups and every target link.
+- **Preview renderer:** draws `previews/` from the generated `.map`, its textures and the sky, one ray a pixel. Light is its own
+  estimate from the `light` entities and the sun, not the game's lightmaps, so the renders show layout and textures, not in-game light.
 - **BSP checker:** reads the compiled `.bsp` the way the engine does: engine limits, embedded textures, links, spawns and pickups against the
   compiled hulls, the light level at every spawn and room, every sky face beside the map and, read from the game folder, every sound and
   sprite.

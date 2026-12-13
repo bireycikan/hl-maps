@@ -6,9 +6,39 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 add_compile_options(-Wall -Werror)
 add_link_options(-static)
 
-add_executable(check src/check.cpp)
-add_executable(sky src/sky.cpp)
+add_library(hlmap STATIC
+    lib/image.cpp
+    lib/mapfile.cpp
+    lib/noise.cpp
+    lib/report.cpp
+    lib/skybox.cpp
+    lib/trace.cpp)
+target_include_directories(hlmap PUBLIC lib)
+
+add_executable(check_movement
+    tools/movement/main.cpp
+    tools/movement/physics.cpp
+    tools/movement/checks.cpp
+    tools/movement/aphelion_routes.cpp)
+target_link_libraries(check_movement PRIVATE hlmap)
+
+add_executable(render_previews
+    tools/previews/main.cpp
+    tools/previews/render.cpp
+    tools/previews/aphelion_cameras.cpp)
+target_link_libraries(render_previews PRIVATE hlmap)
+
+file(GLOB map_dirs LIST_DIRECTORIES true CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/maps/*)
+foreach(dir IN LISTS map_dirs)
+    file(GLOB map_sources CONFIGURE_DEPENDS ${dir}/*.cpp)
+    if(map_sources)
+        get_filename_component(map_name ${dir} NAME)
+        add_executable(${map_name} lib/map_main.cpp ${map_sources})
+        target_link_libraries(${map_name} PRIVATE hlmap)
+    endif()
+endforeach()

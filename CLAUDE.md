@@ -21,10 +21,12 @@ aphelion: a Half-Life (GoldSrc) Deathmatch map for the user and their friends, g
 Folders:
 
 - `hlmap/`: the generators' code shared by every map: geometry, the room carver, the `.map` writer, texture drawing and the WAD writer.
-- `maps/aphelion/`: one map: its layout and entities, its textures, and the hand-written files that go into the game with it (download list and description).
-- `src/`: the sky generator and the checks (movement, compiled map).
+- `maps/aphelion/`: one map: its layout and entities, its textures, its sky, and the hand-written files that go into the game with it (download list and description).
+- `lib/`: the C++ code every map and tool shares: vectors, noise, image files, the `.map` reader, player-hull traces, the sky box.
+- `tools/`: the C++ helper programs: the movement checker and the preview renderer.
+- `src/`: the BSP checker.
 - `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
-- `previews/`: renders of the map made by the movement checker, not game screenshots.
+- `previews/`: renders of the map made by the preview renderer, not game screenshots.
 - `docs/`: docs beyond the root files (Docs).
 - `sdhlt/`: the SDHLT compilers, unzipped by the user. Not in git.
 - `build/`: the build: the generated map source and textures, intermediate files, the compiled C++ programs, `aphelion.log`, the files for `dist/` until the checks pass, render frames, release zips. Not in git.
@@ -62,8 +64,7 @@ Docs stay this way through every change, so they never need a separate clean-up:
 
 All from the repo root in PowerShell (or `powershell -ExecutionPolicy Bypass -File build.ps1 ...` from elsewhere):
 
-- Build and check: `build.ps1`. Generates the textures, the sky and the map, runs the movement checks, compiles with SDHLT, runs the BSP checks, then writes `dist/valve` and prints where it goes in the game. A failed check leaves `dist/` as it was.
-- Previews: `build.ps1 -Previews` (about 5 minutes).
+- Build and check: `build.ps1`. Generates the textures, the sky and the map, runs the movement checks, compiles with SDHLT, runs the BSP checks, then writes `dist/valve`, renders `previews/` and prints where `dist/valve` goes in the game. A failed check leaves `dist/` and `previews/` as they were.
 - Release zip: `build.ps1 -Package` on a commit tagged `vX.Y.Z` with nothing uncommitted builds and writes `build/aphelion-X.Y.Z.zip` from `dist/valve`.
 - BSP check alone: `py src/check_bsp.py <map.bsp> [<Half-Life valve folder>]`.
 - The C++ programs build with CMake and Ninja from MSYS2's clang64 (`C:\msys64\clang64\bin`); `build.ps1` builds what changed, and a warning stops the build.
@@ -74,7 +75,6 @@ Every step passes these gates:
 
 - `build.ps1` passes: the movement checks, a compile without a leak and the BSP checks.
 - The comments the diff adds keep the comment rule (Code rules).
-- A step that changes what players see (geometry, textures, light, sky) renders the previews again with `-Previews`.
 - What the change does in game is an in-game check in the TODO (critical rule 5).
 
 ## Following the docs
@@ -86,4 +86,4 @@ The map follows how GoldSrc and the Half-Life SDK actually behave: Valve's Half-
 - Python 3 with the standard library only. C++23 built with CMake and Ninja from MSYS2's clang64, statically linked, `-Wall` warnings as errors. PowerShell for the build. A new dependency or tool needs the user's approval.
 - The generators write the same bytes on every run: a change in the generated `.map` or `.wad` comes only from a change in the generators.
 - Style: 4-space indents in Python and C++; the existing compact style of each file is kept.
-- **Comments:** none by default, in every file kind; names say what code does. Only a one-line *why* where code looks wrong or removable but exists for an engine or compiler constraint (e.g. a value a compiler needs that looks arbitrary), unless the [design](docs/DESIGN.md) (Rules that must hold) already gives it. Before every commit, `git diff HEAD -- '*.py' '*.cpp' '*.h' '*.ps1' '*CMakeLists.txt' | grep -E '^\+\s*(#|//|/\*|<#)'` lists the comments the diff adds; delete each one that is not such a *why*.
+- **Comments:** none by default, in every file kind; names say what code does. Only a one-line *why* where code looks wrong or removable but exists for an engine or compiler constraint (e.g. a value a compiler needs that looks arbitrary), unless the [design](docs/DESIGN.md) (Rules that must hold) already gives it. Before every commit, `git diff HEAD -- '*.py' '*.cpp' '*.h' '*.ps1' '*CMakeLists.txt' | grep -E '^\+\s*(#|//|/\*|<#)' | grep -vE '^\+\s*#(include|pragma)'` lists the comments the diff adds; delete each one that is not such a *why*.

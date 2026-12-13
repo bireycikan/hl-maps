@@ -5,7 +5,7 @@ opens the reactor bay to space, and whoever is still inside eight seconds later 
 
 ![The reactor bay](previews/1_reactor.jpg)
 
-The images in `previews/` are renders from the movement checker, not game screenshots. Layout, mechanics and design:
+The images in `previews/` are renders from the build, not game screenshots. Layout, mechanics and design:
 [DESIGN](docs/DESIGN.md).
 
 ## Playing
@@ -57,7 +57,6 @@ then start the map as in Playing.
 
 Options:
 
-- `-Previews`: renders `previews\` again (about 5 minutes).
 - `-Package`: builds and writes `build\aphelion-<version>.zip` from `dist\valve` when the commit is tagged `vX.Y.Z` and nothing is
   uncommitted.
 - `-Tools <folder>`, `-Clang <folder>`, `-Game <valve folder>`: where SDHLT, MSYS2's clang64 tools and Half-Life are when they are not in the default places.
@@ -68,7 +67,8 @@ The build log is `build\aphelion.log`.
 
 - `hlmap/`: the generator code every map shares.
 - `maps/aphelion/`: the map: its layout, entities and textures, its download list and description.
-- `src/`: the sky generator and the checks.
+- `lib/`, `tools/`: the C++ code every map shares and the helper programs (movement checker, preview renderer).
+- `src/`: the BSP checker.
 - `previews/`: renders of the map.
 - `dist/valve/`: what goes into the game's or the server's `valve` folder. Written by the build, not in git.
 - `build/`: the build output, the generated map source (Valve 220) and textures included. Not in git.
