@@ -6,8 +6,11 @@ map before it is played.
 | Map | Players | What it is |
 | --- | --- | --- |
 | [aphelion](maps/aphelion/DESIGN.md) | 2–10 | A station orbiting a shattered moon. A button opens the reactor bay to space, and whoever is still inside eight seconds later dies |
+| [veramar](maps/veramar/DESIGN.md) | 6–14 | A neon beach city at dusk. An alarm in the bank opens the stashes one after another, until the shutters close |
 
 ![aphelion, the reactor bay](maps/aphelion/previews/1_reactor.jpg)
+
+![veramar, the bank during the heat](maps/veramar/previews/18_heat.jpg)
 
 The images are renders from the build, not game screenshots.
 

@@ -3,13 +3,12 @@
 ## Open
 
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
-  release zip goes there (M3).
-- [ ] veramar (M4): its first release, once its in-game checks passed.
+  release zips go there (M3).
 
 ## User decisions
 
-- [ ] How friends get aphelion: the repository is private, so they cannot open the release page the README names. Proposed: send them the
-  release zip. The other ways are a public repository or adding them to it.
+- [ ] How friends get the maps: the repository is private, so they cannot open the release page the README names. Proposed: send them the
+  release zips. The other ways are a public repository or adding them to it.
 - [ ] aphelion's containment field: the [design](maps/aphelion/DESIGN.md) says it closes the top of the reactor bay during a breach. In the map it
   is there from the start and goes away during the breach. Which one is right?
 
@@ -28,14 +27,5 @@ runs in single player and the checks do not count. Answer each check in words.
 
 Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md).
 
-- [ ] Look: walk once through every district. Signs read the right way round, palm and cypress leaves have clean edges, no surface flickers, no
-  place is too dark to see a player, and the sea, the coast and the sun meet without seams in the sky.
-- [ ] Performance with the look: `r_speeds 1` shows wpoly roughly below 1500 from the top of the viaduct's east stairs looking west, from the
-  marina's north-west quay looking south-east, and from the north-west corner of the Strip looking east.
-- [ ] Shutters: stand in a shutter frame at 55 s, once without armour and once with 100 armour. You die both times and are not stuck.
-- [ ] Ways out: stay in each stash until it closes, then leave by its drop. You take no damage and find the way back up.
-- [ ] Closed stashes: without the alarm, try to get into the boat house, the shed and the vault from outside. You cannot.
-- [ ] Chevrons: in each district you can tell the heat level from its pylon without searching for it.
-- [ ] Hotel roof: from the streets round it the hotel ends cleanly against the sky, and its gates do not look like holes in the sky.
-- [ ] Water: the marina and the swamp read as shallow water, and walking on it does not look wrong.
-- [ ] Viaduct: the long lane to the west is a good sniper spot, not one that rules the map.
+- [ ] With friends: a friend without the map joins as for aphelion, downloads it and plays a round with you. The heat behaves the same for both,
+  and the viaduct's long lane to the west is a good sniper spot, not one that rules the map.

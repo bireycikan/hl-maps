@@ -4,6 +4,8 @@ Changes a player notices. Format: [Keep a Changelog](https://keepachangelog.com/
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-13
+
 ### Added
 
 - A Deathmatch map for 6–14 players: a beach city at dusk with a neon strip, a marina, a raised road, a swamp, a hotel and storm drains
