@@ -1,0 +1,9 @@
+{
+    "C_Cpp.default.compileCommands": ["${workspaceFolder}/build/cpp/compile_commands.json"],
+    "C_Cpp.default.compilerPath": "C:/msys64/clang64/bin/clang++.exe",
+    "C_Cpp.default.cppStandard": "c++23",
+    "C_Cpp.default.intelliSenseMode": "windows-clang-x64",
+    "C_Cpp.default.includePath": ["${workspaceFolder}/lib"],
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false
+}

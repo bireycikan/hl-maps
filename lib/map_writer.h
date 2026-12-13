@@ -13,9 +13,9 @@ struct RGBi {
 class MapWriter {
 public:
     Keys worldspawn;
-    std::vector<Brush> world;
+    std::vector<MapBrush> world;
 
-    void ent(const std::string& cls, std::vector<Brush> brushes, Keys kv = {});
+    void ent(const std::string& cls, std::vector<MapBrush> brushes, Keys kv = {});
     void point(const std::string& cls, int x, int y, int z, Keys kv = {});
     void light(int x, int y, int z, RGBi c, int intensity, Keys kv = {});
     size_t entity_count() const { return ents.size(); }
@@ -25,7 +25,7 @@ private:
     struct Ent {
         std::string cls;
         Keys kv;
-        std::vector<Brush> brushes;
+        std::vector<MapBrush> brushes;
     };
     std::vector<Ent> ents;
 };

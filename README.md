@@ -40,6 +40,7 @@ Windows only. The project is built, checked and played on Windows.
   [release](https://github.com/seedee/SDHLT/releases/tag/v1.3.1) into `sdhlt\` in the repo, so that
   `sdhlt\sdhlt-v1.3.1\tools\Win64\sdHLCSG_x64.exe` exists.
 - **Half-Life** from Steam. The build finds it through Steam.
+- **VS Code** (optional): `.vscode/` points its C/C++ extension to the build's compiler settings. Run `build.ps1` once first.
 
 ## Building
 

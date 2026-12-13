@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
-#include <initializer_list>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -10,43 +10,62 @@
 struct Tex {
     std::string name;
     bool fit = false;
-    double top = 0, scale = 1.0;
+    double top = 0;
     Tex(const char* n) : name(n) {}
     Tex(std::string n, bool fit = false, double top = 0) : name(std::move(n)), fit(fit), top(top) {}
     static Tex fitted(std::string n) { return Tex(std::move(n), true); }
     static Tex aligned(std::string n, double top) { return Tex(std::move(n), false, top); }
+    bool operator==(const Tex& o) const { return name == o.name && fit == o.fit && top == o.top; }
 };
+
+enum class Face { PosX, NegX, PosY, NegY, PosZ, NegZ };
+
+struct FaceDirection {
+    Face face;
+    Vec normal;
+};
+
+extern const std::array<FaceDirection, 6> face_directions;
 
 class Skin {
 public:
-    Skin(Tex all) { faces.emplace("*", std::move(all)); }
+    Skin() = default;
+    Skin(Tex all) : rest(std::move(all)) {}
     Skin(const char* all) : Skin(Tex(all)) {}
-    Skin(std::initializer_list<std::pair<const std::string, Tex>> by_face) : faces(by_face) {}
-    const Tex& pick(const std::string& dir) const;
-    Skin with(const std::string& dir, Tex t) const;
-    const std::map<std::string, Tex>& entries() const { return faces; }
+    Skin& sides(Tex t) { side = std::move(t); return *this; }
+    Skin& top(Tex t) { return face(Face::PosZ, std::move(t)); }
+    Skin& bottom(Tex t) { return face(Face::NegZ, std::move(t)); }
+    Skin& face(Face f, Tex t) { faces.insert_or_assign(f, std::move(t)); return *this; }
+    const Tex& pick(Face f) const;
+    const Tex& pick_slanted() const;
 
 private:
-    std::map<std::string, Tex> faces;
+    std::optional<Tex> rest, side;
+    std::map<Face, Tex> faces;
 };
 
-using Brush = std::vector<std::string>;
+struct MapFace {
+    std::array<Vec, 3> points;
+    std::string tex;
+    Vec u, v;
+    double offset_u = 0, offset_v = 0, scale_u = 1, scale_v = 1;
+};
+
+using MapBrush = std::vector<MapFace>;
 using Extent = std::array<double, 6>;
 using Point2 = std::array<double, 2>;
 
-extern const std::array<std::pair<const char*, Vec>, 6> directions;
-
 void set_texture_sizes(const std::map<std::string, std::pair<int, int>>& sizes);
-std::string face_line(const std::vector<Vec>& verts, Vec n, const Tex& tex);
-Brush box(const Extent& e, const Skin& skin);
-Brush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, const Skin& skin);
+MapFace map_face(const std::vector<Vec>& verts, Vec n, const Tex& tex);
+MapBrush box(const Extent& e, const Skin& skin);
+MapBrush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, const Skin& skin);
 std::vector<Point2> octagon(double r, double c);
 Extent rotz(const Extent& b);
 Extent mirx(const Extent& b);
 std::vector<Extent> both(Extent (*f)(const Extent&), const Extent& b);
 
 struct Stairs {
-    std::vector<Brush> steps;
-    Brush clip;
+    std::vector<MapBrush> steps;
+    MapBrush clip;
 };
 Stairs stairs(double x, double y, double z, int dx, int dy, double w, const Skin& skin, int n = 16, double rise = 12, double run = 16);

@@ -53,13 +53,15 @@ struct FaceExtent {
     std::array<int, 2> mins, size;
 };
 
+enum class Lump {
+    Entities, Planes, Textures, Vertexes, Visibility, Nodes, Texinfo, Faces,
+    Lighting, Clipnodes, Leafs, Marksurfaces, Edges, Surfedges, Models
+};
+constexpr int lump_count = 15;
+
 class Bsp {
 public:
-    static constexpr int lump_count = 15;
-    static const std::array<const char*, lump_count> lump_names;
-
     explicit Bsp(const std::string& path);
-    std::vector<unsigned char> lumps[lump_count];
     std::vector<BspPlane> planes;
     std::vector<BspNode> nodes;
     std::vector<BspClipNode> clipnodes;
@@ -72,13 +74,14 @@ public:
     std::vector<BspModel> models;
     std::vector<EntityKeys> ents;
 
-    const std::vector<unsigned char>& lump(const std::string& name) const;
+    const std::vector<unsigned char>& lump(Lump l) const { return lumps[(int)l]; }
     int contents(Vec p, int hull, int model) const;
     bool solid(Vec p, int hull, const std::vector<int>& models) const;
     FaceExtent face_extent(int face) const;
     std::optional<std::array<unsigned char, 3>> light_at(Vec p) const;
 
 private:
+    std::array<std::vector<unsigned char>, lump_count> lumps;
     mutable std::map<int, FaceExtent> extents;
     std::optional<std::array<unsigned char, 3>> light_below(int node, Vec a, Vec b) const;
 };

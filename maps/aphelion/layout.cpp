@@ -18,20 +18,20 @@ const std::vector<Extent> bay_openings = {
 Extent same(const Extent& b) { return b; }
 
 Skin room(const std::string& zone, double z0, const char* floor = "ap_floor", bool vent = false) {
-    return Skin{{"side", Tex::aligned((vent ? "ap_wallv_" : "ap_wall_") + zone, z0 + 144)}, {"+z", floor}, {"-z", "ap_ceil"}};
+    return Skin().sides(Tex::aligned((vent ? "ap_wallv_" : "ap_wall_") + zone, z0 + 144)).top(floor).bottom("ap_ceil");
 }
 
-const Skin door{{"side", "ap_trim"}, {"+z", "ap_hazard"}, {"-z", "ap_trim"}};
-const Skin lift_shaft{{"side", Tex::aligned("ap_hull", 192)}, {"+z", "ap_hazard"}, {"-z", "~ap_white"}};
-const Skin trim_box{{"*", "ap_trim"}, {"side", "ap_trim"}};
+const Skin door = Skin().sides("ap_trim").top("ap_hazard").bottom("ap_trim");
+const Skin lift_shaft = Skin().sides(Tex::aligned("ap_hull", 192)).top("ap_hazard").bottom("~ap_white");
+const Skin trim_box("ap_trim");
 
 struct Aphelion {
     MapWriter m;
     RoomCarver carver;
-    std::vector<Brush> world, detail, rails;
+    std::vector<MapBrush> world, detail, rails;
 
     void shell() {
-        carver.air({-320, -320, 0, 320, 320, 640}, Skin{{"side", Tex::aligned("ap_hull", 192)}, {"+z", "ap_floor"}, {"-z", "sky"}});
+        carver.air({-320, -320, 0, 320, 320, 640}, Skin().sides(Tex::aligned("ap_hull", 192)).top("ap_floor").bottom("sky"));
         carver.air({-320, 352, 192, 320, 608, 336}, room("n", 192, "ap_floor", true));
         carver.air({-320, -608, 192, 320, -352, 336}, room("s", 192, "ap_floor", true));
         carver.air({352, -608, 192, 544, 608, 336}, room("e", 192));
@@ -45,40 +45,40 @@ struct Aphelion {
         }
         carver.air({-544, -608, 384, 544, -352, 528}, room("w", 384, "ap_tile"));
         for (auto& q : both(mirx, {352, -352, 384, 544, 112, 528})) carver.air(q, room("w", 384, "ap_tile"));
-        carver.air({-160, -512, 528, 160, -416, 560}, Skin{{"side", "ap_trim"}, {"*", "sky"}, {"+z", "ap_tile"}, {"-z", "sky"}});
+        carver.air({-160, -512, 528, 160, -416, 560}, Skin("sky").sides("ap_trim").top("ap_tile"));
         carver.air({-128, -608, 336, 96, -528, 384}, room("s", 192));
         for (auto& q : both(mirx, {544, -48, -32, 640, 48, 544})) carver.air(q, lift_shaft);
         for (auto& b : bay_openings) carver.air(b, door);
-        carver.air({-544, 640, -192, 544, 1056, 640}, Skin{{"+y", "ap_ext"}, {"*", "sky"}, {"side", "sky"}});
+        carver.air({-544, 640, -192, 544, 1056, 640}, Skin("sky").face(Face::PosY, "ap_ext"));
         for (auto& q : both(mirx, {144, 608, 192, 240, 640, 320})) carver.air(q, door);
         carver.air({-80, 608, 240, 80, 640, 304}, door);
         for (auto [f, z] : {std::pair{same, "e"}, std::pair{rotz, "w"}})
             for (const Extent& b : {Extent{352, 160, 192, 400, 192, 336}, Extent{496, -192, 192, 544, -160, 336}, Extent{496, 272, 192, 544, 304, 336}})
-                carver.solid(f(b), Skin{{"*", "ap_trim"}, {"side", Tex::aligned(std::string("ap_wallv_") + z, 336)}});
+                carver.solid(f(b), Skin("ap_trim").sides(Tex::aligned(std::string("ap_wallv_") + z, 336)));
     }
 
     void add_stairs(double x, double y, double z, int dx, int dy, double w) {
-        Stairs s = stairs(x, y, z, dx, dy, w, Skin{{"*", "ap_trim"}, {"+z", "ap_deck"}, {"side", "ap_trim"}});
+        Stairs s = stairs(x, y, z, dx, dy, w, Skin("ap_trim").top("ap_deck"));
         detail.insert(detail.end(), s.steps.begin(), s.steps.end());
         world.push_back(s.clip);
     }
 
     void rail(double x0, double y0, double x1, double y1, double z) {
         Tex mesh = Tex::aligned("{ap_rail", z + 32);
-        if (x0 == x1) rails.push_back(box({x0 - 1, y0, z, x0 + 1, y1, z + 32}, Skin{{"*", "ap_trim"}, {"side", "NULL"}, {"+x", mesh}, {"-x", mesh}}));
-        else rails.push_back(box({x0, y0 - 1, z, x1, y0 + 1, z + 32}, Skin{{"*", "ap_trim"}, {"side", "NULL"}, {"+y", mesh}, {"-y", mesh}}));
+        if (x0 == x1) rails.push_back(box({x0 - 1, y0, z, x0 + 1, y1, z + 32}, Skin("ap_trim").sides("NULL").face(Face::PosX, mesh).face(Face::NegX, mesh)));
+        else rails.push_back(box({x0, y0 - 1, z, x1, y0 + 1, z + 32}, Skin("ap_trim").sides("NULL").face(Face::PosY, mesh).face(Face::NegY, mesh)));
     }
 
-    void sign(const std::string& tex, double x, double y, double z, const std::string& d, double w = 96, double h = 24) {
-        Skin t = trim_box.with(d, Tex::fitted(tex));
-        double s = d[0] == '+' ? 4 : -4;
-        if (d[1] == 'x') detail.push_back(box({x, y - w / 2, z - h / 2, x + s, y + w / 2, z + h / 2}, t));
+    void sign(const std::string& tex, double x, double y, double z, Face facing, double w = 96, double h = 24) {
+        Skin t = Skin("ap_trim").face(facing, Tex::fitted(tex));
+        double s = facing == Face::PosX || facing == Face::PosY ? 4 : -4;
+        if (facing == Face::PosX || facing == Face::NegX) detail.push_back(box({x, y - w / 2, z - h / 2, x + s, y + w / 2, z + h / 2}, t));
         else detail.push_back(box({x - w / 2, y, z - h / 2, x + w / 2, y + s, z + h / 2}, t));
     }
 
     void lamp(int x, int y, int z, RGBi c, int i, const char* tex = "~ap_amber", int sx = 32, int sy = 16, int drop = 28) {
         detail.push_back(box({double(x - sx), double(y - sy), double(z - 6), double(x + sx), double(y + sy), double(z)},
-                             Skin{{"*", "ap_trim"}, {"side", "ap_trim"}, {"-z", tex}}));
+                             Skin("ap_trim").bottom(tex)));
         m.light(x, y, z - drop, c, i);
     }
 
@@ -90,24 +90,24 @@ struct Aphelion {
         for (int sx : {1, -1})
             for (int sy : {1, -1}) {
                 world.push_back(prism({{sx * 320., sy * 320.}, {sx * 320., sy * 224.}, {sx * 224., sy * 320.}}, 'z', 0, 640,
-                                      Skin{{"*", Tex::aligned("ap_hull", 192)}, {"side", Tex::aligned("ap_hull", 192)}}));
+                                      Skin(Tex::aligned("ap_hull", 192))));
                 double c = 272;
                 detail.push_back(prism({{sx * (c - 8), sy * (c + 8)}, {sx * (c + 8), sy * (c - 8)}, {sx * (c + 4), sy * (c - 12)}, {sx * (c - 12), sy * (c + 4)}},
-                                       'z', 48, 336, Skin{{"*", "ap_trim"}, {"side", "~ap_cyan"}}));
+                                       'z', 48, 336, Skin("ap_trim").sides("~ap_cyan")));
                 m.light(sx * 232, sy * 232, 96, cyan, 90);
                 m.light(sx * 232, sy * 232, 270, cyan, 70);
                 std::vector<Point2> cell;
                 for (auto [p, q] : {std::pair{136, 152}, {152, 136}, {192, 136}, {208, 152}, {208, 192}, {192, 208}, {152, 208}, {136, 192}})
                     cell.push_back({double(sx * p), double(sy * q)});
-                detail.push_back(prism(cell, 'z', 0, 64, Skin{{"*", "ap_hazard"}, {"side", Tex::aligned("ap_crate", 64)}, {"+z", "ap_deck"}}));
+                detail.push_back(prism(cell, 'z', 0, 64, Skin("ap_hazard").sides(Tex::aligned("ap_crate", 64)).top("ap_deck")));
             }
-        world.push_back(prism(octagon(64, 24), 'z', 0, 304, Skin{{"*", "ap_trim"}, {"side", "~ap_core"}}));
+        world.push_back(prism(octagon(64, 24), 'z', 0, 304, Skin("ap_trim").sides("~ap_core")));
         for (auto [r, z0, z1] : {std::tuple{80, 0, 24}, {72, 96, 108}, {72, 264, 276}, {80, 296, 320}})
             detail.push_back(prism(octagon(r, 28), 'z', z0, z1, trim_box));
-        detail.push_back(prism(octagon(40, 14), 'z', 320, 328, Skin{{"*", "~ap_cyan"}, {"side", "~ap_cyan"}}));
+        detail.push_back(prism(octagon(40, 14), 'z', 320, 328, "~ap_cyan"));
 
-        const Skin deck{{"*", "ap_ceil"}, {"side", "ap_trim"}, {"+z", "ap_deck"}};
-        const Skin edge{{"*", "ap_trim"}, {"side", "ap_trim"}, {"+z", "ap_hazard"}};
+        const Skin deck = Skin("ap_ceil").sides("ap_trim").top("ap_deck");
+        const Skin edge = Skin("ap_trim").top("ap_hazard");
         detail.push_back(prism(octagon(128, 52), 'z', 176, 192, deck));
         for (int s : {1, -1}) {
             detail.push_back(box({s * 128., -52, 176, s * 320., 52, 192}, deck));
@@ -118,10 +118,10 @@ struct Aphelion {
             }
             m.light(s * 200, 0, 150, warm, 70);
             m.light(0, s * 200, 150, warm, 70);
-            detail.push_back(box({s * 184., -16, 172, s * 216., 16, 176}, Skin{{"*", "ap_trim"}, {"-z", "~ap_amber"}}));
-            detail.push_back(box({-16, s * 184., 172, 16, s * 216., 176}, Skin{{"*", "ap_trim"}, {"-z", "~ap_amber"}}));
+            detail.push_back(box({s * 184., -16, 172, s * 216., 16, 176}, Skin("ap_trim").bottom("~ap_amber")));
+            detail.push_back(box({-16, s * 184., 172, 16, s * 216., 176}, Skin("ap_trim").bottom("~ap_amber")));
         }
-        const Skin lip{{"*", "ap_ceil"}, {"side", "ap_hazard"}, {"+z", "ap_tile"}};
+        const Skin lip = Skin("ap_ceil").sides("ap_hazard").top("ap_tile");
         detail.push_back(box({-208, -320, 368, 208, -256, 384}, lip));
         for (int s : {1, -1}) detail.push_back(box({s * 256., -80, 368, s * 320., 80, 384}, lip));
         for (int s : {1, -1}) {
@@ -138,15 +138,15 @@ struct Aphelion {
         rail(-128, -528, 96, -528, 384);
         rail(96, -608, 96, -528, 384);
 
-        detail.push_back(box({-56, 448, 192, 56, 480, 232}, Skin{{"*", "ap_trim"}, {"side", "ap_wallv_n"}, {"-y", "ap_hazard"}, {"+z", "ap_tile"}}));
+        detail.push_back(box({-56, 448, 192, 56, 480, 232}, Skin("ap_trim").sides("ap_wallv_n").face(Face::NegY, "ap_hazard").top("ap_tile")));
         for (int s : {1, -1})
-            detail.push_back(box({s * 20., 452, 232, s * 52., 460, 256}, trim_box.with("+y", Tex::fitted("~ap_screen")).with("-y", "ap_trim")));
+            detail.push_back(box({s * 20., 452, 232, s * 52., 460, 256}, Skin("ap_trim").face(Face::PosY, Tex::fitted("~ap_screen"))));
         for (int s : {1, -1}) {
-            detail.push_back(box({s * 88., 600, 232, s * 136., 608, 280}, Skin{{"*", "ap_trim"}, {"-y", Tex::fitted("~ap_screen")}, {"side", "ap_trim"}}));
+            detail.push_back(box({s * 88., 600, 232, s * 136., 608, 280}, Skin("ap_trim").face(Face::NegY, Tex::fitted("~ap_screen"))));
             lamp(s * 200, 480, 336, cool, 150, "~ap_white");
             lamp(s * 72, 544, 336, cool, 110, "~ap_white");
-            sign("ap_sg_airlock", s * 192, 608, 328, "-y", 64, 16);
-            sign("ap_sg_control", s * 352, 384, 288, s > 0 ? "+x" : "-x", 56, 16);
+            sign("ap_sg_airlock", s * 192, 608, 328, Face::NegY, 64, 16);
+            sign("ap_sg_control", s * 352, 384, 288, s > 0 ? Face::PosX : Face::NegX, 56, 16);
             crate(s * 288, 384, 192);
         }
         m.light(0, 464, 290, warm, 80);
@@ -155,26 +155,26 @@ struct Aphelion {
             lamp(s * 216, -480, 336, green, 130, "~ap_white");
             crate(s * 288, -576, 192);
             crate(s * 288, -576, 240, 32);
-            sign("ap_sg_charge", s * 352, -384, 288, s > 0 ? "+x" : "-x", 56, 16);
+            sign("ap_sg_charge", s * 352, -384, 288, s > 0 ? Face::PosX : Face::NegX, 56, 16);
         }
         lamp(0, -440, 336, green, 130, "~ap_white");
         m.light(200, -580, 250, warm, 60);
         m.light(-200, -580, 250, warm, 60);
 
-        for (auto [s, d] : {std::pair{1, "-x"}, std::pair{-1, "+x"}}) {
+        for (auto [s, lift_sign] : {std::pair{1, Face::NegX}, std::pair{-1, Face::PosX}}) {
             for (int y : {-448, -256, 96, 448}) lamp(std::abs(y) < 400 ? s * 448 : s * 400, s * y, 336, warm, 140, "~ap_amber", 16, 40);
             for (int y : {-176, 0, 160}) lamp(s * 448, s * y, 144, warm, 120, "~ap_amber", 16, 32);
             m.light(s * 496, -s * 340, 110, warm, 80);
             m.light(s * 496, -s * 480, 280, warm, 90);
-            sign("ap_sg_reactor", s * 352, 104, 288, s > 0 ? "+x" : "-x", 64, 16);
-            sign("ap_sg_reactor", s * 352, 104, 104, s > 0 ? "+x" : "-x", 64, 16);
-            for (int z : {104, 296, 488}) sign("ap_sg_lift", s * 544, 88, z, d, 64, 16);
+            sign("ap_sg_reactor", s * 352, 104, 288, s > 0 ? Face::PosX : Face::NegX, 64, 16);
+            sign("ap_sg_reactor", s * 352, 104, 104, s > 0 ? Face::PosX : Face::NegX, 64, 16);
+            for (int z : {104, 296, 488}) sign("ap_sg_lift", s * 544, 88, z, lift_sign, 64, 16);
             crate(s * 520, s * 184, 0);
             crate(s * 376, -s * 248, 0);
             crate(s * 376, -s * 248, 48, 32);
             for (int y : {-48, 48}) {
                 double e = y < 0 ? 4 : -4;
-                detail.push_back(box({s * 636., double(y), -32, s * 640., y + e, 544}, Skin{{"*", "~ap_cyan"}, {"side", "~ap_cyan"}}));
+                detail.push_back(box({s * 636., double(y), -32, s * 640., y + e, 544}, "~ap_cyan"));
             }
             for (int z : {20, 150, 360, 500}) m.light(s * 612, 0, z, cyan, 90);
         }
@@ -187,11 +187,11 @@ struct Aphelion {
             crate(s * 240, -576, 384);
         }
         m.light(0, -464, 500, cool, 110);
-        sign("ap_sg_upper", 176, -608, 296, "+y", 80, 20);
+        sign("ap_sg_upper", 176, -608, 296, Face::PosY, 80, 20);
         detail.push_back(box({-160, -470, 528, 160, -458, 536}, "ap_trim"));
 
-        const Skin hull{{"*", "ap_ext"}, {"side", "ap_trim"}, {"+z", "ap_deck"}};
-        const Skin warn{{"*", "ap_ext"}, {"side", "ap_hazard"}, {"+z", "ap_hazard"}};
+        const Skin hull = Skin("ap_ext").sides("ap_trim").top("ap_deck");
+        const Skin warn = Skin("ap_ext").sides("ap_hazard").top("ap_hazard");
         for (int s : {1, -1}) {
             detail.push_back(box({s * 136., 640, 176, s * 248., 880, 192}, hull));
             detail.push_back(box({s * 128., 640, 176, s * 136., 880, 192}, warn));
@@ -200,7 +200,7 @@ struct Aphelion {
             detail.push_back(box({s * 144., 640, 320, s * 240., 648, 328}, "~ap_white"));
             m.light(s * 192, 680, 300, cool, 140);
             m.light(s * 192, 840, 250, cyan, 60);
-            detail.push_back(box({s * 352., 690, 296, s * 528., 978, 302}, Skin{{"*", "ap_trim"}, {"+z", "ap_solar"}, {"-z", "ap_solar"}}));
+            detail.push_back(box({s * 352., 690, 296, s * 528., 978, 302}, Skin("ap_trim").top("ap_solar").bottom("ap_solar")));
             detail.push_back(box({s * 432., 640, 284, s * 448., 978, 296}, "ap_trim"));
             detail.push_back(box({s * 280., 640, 60, s * 312., 664, 420}, "ap_trim"));
             detail.push_back(box({s * 400., 640, 80, s * 480., 656, 180}, "ap_hull"));
@@ -229,15 +229,15 @@ struct Aphelion {
     void entities() {
         m.ent("func_detail", detail, {{"zhlt_detaillevel", "1"}});
         m.ent("func_wall", rails, {{"rendermode", "4"}, {"renderamt", "255"}});
-        m.ent("func_wall", {box({-80, 622, 240, 80, 626, 304}, Skin{{"*", "NULL"}, {"side", "NULL"}, {"+y", "ap_glass"}, {"-y", "ap_glass"}})},
+        m.ent("func_wall", {box({-80, 622, 240, 80, 626, 304}, Skin("NULL").face(Face::PosY, "ap_glass").face(Face::NegY, "ap_glass"))},
               {{"rendermode", "2"}, {"renderamt", "70"}});
-        m.ent("func_wall", {box({-160, -512, 536, 160, -416, 540}, Skin{{"*", "ap_glass"}, {"side", "NULL"}})}, {{"rendermode", "2"}, {"renderamt", "50"}});
+        m.ent("func_wall", {box({-160, -512, 536, 160, -416, 540}, Skin("ap_glass").sides("NULL"))}, {{"rendermode", "2"}, {"renderamt", "50"}});
         for (auto& q : both(mirx, {144, 622, 192, 240, 626, 320}))
-            m.ent("func_illusionary", {box(q, Skin{{"*", "NULL"}, {"side", "NULL"}, {"+y", "ap_field"}, {"-y", "ap_field"}})},
+            m.ent("func_illusionary", {box(q, Skin("NULL").face(Face::PosY, "ap_field").face(Face::NegY, "ap_field"))},
                   {{"rendermode", "5"}, {"renderamt", "60"}});
-        m.ent("func_healthcharger", {box({-216, -608, 224, -184, -600, 272}, trim_box.with("+y", Tex::fitted("+0ap_hp")))}, {{"dmdelay", "1"}});
-        m.ent("func_recharge", {box({184, -608, 224, 216, -600, 272}, trim_box.with("+y", Tex::fitted("+0ap_hev")))}, {{"dmdelay", "1"}});
-        m.ent("func_button", {box({-14, 450, 232, 14, 478, 238}, Skin{{"*", "ap_trim"}, {"side", "ap_hazard"}, {"+z", Tex::fitted("+0ap_btn")}})},
+        m.ent("func_healthcharger", {box({-216, -608, 224, -184, -600, 272}, Skin("ap_trim").face(Face::PosY, Tex::fitted("+0ap_hp")))}, {{"dmdelay", "1"}});
+        m.ent("func_recharge", {box({184, -608, 224, 216, -600, 272}, Skin("ap_trim").face(Face::PosY, Tex::fitted("+0ap_hev")))}, {{"dmdelay", "1"}});
+        m.ent("func_button", {box({-14, 450, 232, 14, 478, 238}, Skin("ap_trim").sides("ap_hazard").top(Tex::fitted("+0ap_btn")))},
               {{"target", "mm_breach"}, {"spawnflags", "1"}, {"wait", "60"}, {"sounds", "9"}, {"speed", "5"}, {"angles", "0 0 0"}});
 
         std::vector<std::pair<char, std::vector<Extent>>> groups = {{'n', {}}, {'s', {}}, {'e', {}}, {'w', {}}, {'u', {}}};
@@ -247,7 +247,7 @@ struct Aphelion {
                 if (name == g) list.push_back(b);
         }
         for (auto& [name, list] : groups) {
-            std::vector<Brush> shields, hurts;
+            std::vector<MapBrush> shields, hurts;
             for (auto& b : list) {
                 shields.push_back(box(thin(b, 16), "ap_shield"));
                 hurts.push_back(box(thin(b, 16), "AAATRIGGER"));
@@ -255,9 +255,9 @@ struct Aphelion {
             m.ent("func_wall_toggle", shields, {{"targetname", "shield_bay"}, {"spawnflags", "1"}, {"rendermode", "5"}, {"renderamt", "190"}});
             m.ent("trigger_hurt", hurts, {{"targetname", "hurt_door"}, {"spawnflags", "2"}, {"dmg", "500"}, {"damagetype", "0"}});
         }
-        m.ent("func_wall_toggle", {prism(octagon(304, 92), 'z', 612, 616, Skin{{"*", "ap_field"}, {"side", "NULL"}})},
+        m.ent("func_wall_toggle", {prism(octagon(304, 92), 'z', 612, 616, Skin("ap_field").sides("NULL"))},
               {{"targetname", "field_top"}, {"rendermode", "5"}, {"renderamt", "50"}});
-        Brush bay = box({-320, -320, 0, 320, 320, 640}, "AAATRIGGER");
+        MapBrush bay = box({-320, -320, 0, 320, 320, 640}, "AAATRIGGER");
         m.ent("trigger_push", {bay}, {{"targetname", "push_breach"}, {"spawnflags", "2"}, {"speed", "1500"}, {"angles", "-90 0 0"}});
         m.ent("trigger_hurt", {bay}, {{"targetname", "hurt_breach"}, {"spawnflags", "2"}, {"dmg", "150"}, {"damagetype", "0"}});
         m.ent("multi_manager", {}, {{"targetname", "mm_breach"}, {"origin", "0 560 300"}, {"snd_siren", "0"}, {"lt_alarm", "0"}, {"txt_warn", "0"},

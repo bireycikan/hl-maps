@@ -25,6 +25,7 @@ Folders:
 - `tools/`: the C++ helper programs: the movement checker, the BSP checker and the preview renderer. They know no map by name; each reads its data from the map's folder.
 - `dist/valve/`: what the user copies into the game's or a server's `valve` folder: the compiled map, its sky, its download list and description. Written by the build. Not in git.
 - `docs/`: docs beyond the root files (Docs).
+- `.vscode/`: VS Code settings that give its C/C++ extension the build's compiler, C++ version and include folders.
 - `sdhlt/`: the SDHLT compilers, unzipped by the user. Not in git.
 - `build/`: the build: the generated map source and textures, intermediate files, the compiled C++ programs, `aphelion.log`, the files for `dist/` until the checks pass, render frames, release zips. Not in git.
 

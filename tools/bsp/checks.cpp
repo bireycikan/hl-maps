@@ -40,13 +40,22 @@ std::vector<Probe> read_probes(const std::string& path) {
 
 void check_limits(const Bsp& b) {
     std::puts("limits (engine):");
-    const std::tuple<const char*, int, int> limits[] = {
-        {"models", 64, 512},      {"planes", 20, 32767},       {"vertexes", 12, 65535},  {"nodes", 24, 32767},
-        {"texinfo", 40, 8192},    {"faces", 20, 65535},        {"clipnodes", 8, 32767},  {"leafs", 28, 8192},
-        {"marksurfaces", 2, 65535}, {"edges", 4, 256000},      {"surfedges", 4, 512000}};
+    const std::tuple<const char*, Lump, int, int> limits[] = {
+        {"models", Lump::Models, 64, 512},
+        {"planes", Lump::Planes, 20, 32767},
+        {"vertexes", Lump::Vertexes, 12, 65535},
+        {"nodes", Lump::Nodes, 24, 32767},
+        {"texinfo", Lump::Texinfo, 40, 8192},
+        {"faces", Lump::Faces, 20, 65535},
+        {"clipnodes", Lump::Clipnodes, 8, 32767},
+        {"leafs", Lump::Leafs, 28, 8192},
+        {"marksurfaces", Lump::Marksurfaces, 2, 65535},
+        {"edges", Lump::Edges, 4, 256000},
+        {"surfedges", Lump::Surfedges, 4, 512000},
+    };
     std::vector<std::tuple<double, std::string, int, int>> worst;
-    for (auto [name, size, max] : limits) {
-        int count = b.lump(name).size() / size;
+    for (auto [name, lump, size, max] : limits) {
+        int count = b.lump(lump).size() / size;
         worst.push_back({(double)count / max, name, count, max});
         if (count > max) report_error(std::string(name) + ": " + std::to_string(count) + " > " + std::to_string(max));
     }
@@ -59,11 +68,11 @@ void check_limits(const Bsp& b) {
         line += buf;
     }
     std::puts(line.c_str());
-    std::printf("  lightdata %zu KiB, entdata %zu bytes\n", b.lump("lighting").size() / 1024, b.lump("entities").size());
+    std::printf("  lightdata %zu KiB, entdata %zu bytes\n", b.lump(Lump::Lighting).size() / 1024, b.lump(Lump::Entities).size());
 }
 
 void check_textures(const Bsp& b) {
-    const std::vector<unsigned char>& t = b.lump("textures");
+    const std::vector<unsigned char>& t = b.lump(Lump::Textures);
     auto read_int = [&](size_t at) {
         int v;
         std::memcpy(&v, t.data() + at, 4);
@@ -80,7 +89,7 @@ void check_textures(const Bsp& b) {
         std::string name(reinterpret_cast<const char*>(t.data() + o), strnlen(reinterpret_cast<const char*>(t.data() + o), 16));
         if (read_int(o + 24) == 0) missing.push_back(name);
     }
-    std::printf("textures: %d in the bsp %s\n", n, missing.empty() ? "all embedded" : "");
+    std::printf("textures: %d in the bsp, %zu not embedded\n", n, missing.size());
     if (!missing.empty()) {
         std::string list;
         for (auto& m : missing) list += (list.empty() ? "" : ", ") + m;
@@ -187,18 +196,20 @@ void check_lighting(const Bsp& b, const std::vector<Probe>& probes) {
         std::string bar = v >= 0 ? std::string((int)(v / 8), '#') : "no floor";
         std::printf("  %-*s %5d %5d %4d  %5.0f  %s\n", (int)width, p.name.c_str(), (int)p.pos.x, (int)p.pos.y, (int)p.pos.z, v, bar.c_str());
     }
-    const std::vector<unsigned char>& light = b.lump("lighting");
+    const std::vector<unsigned char>& light = b.lump(Lump::Lighting);
     double sum = 0;
     long long count = 0, black = 0, blown = 0;
     for (size_t f = 0; f < b.faces.size(); f++) {
         int offset = b.faces[f].light_offset;
         if (offset < 0) continue;
         FaceExtent x = b.face_extent(f);
-        size_t end = std::min(light.size(), offset + 3 * (size_t)(x.size[0] / 16 + 1) * (x.size[1] / 16 + 1));
+        size_t end = offset + 3 * (size_t)(x.size[0] / 16 + 1) * (x.size[1] / 16 + 1);
+        if (end > light.size()) {
+            report_error("face " + std::to_string(f) + " has light data past the end of the lump");
+            continue;
+        }
         for (size_t i = offset; i < end; i += 3) {
-            int s = 0;
-            for (size_t k = i; k < std::min(end, i + 3); k++) s += light[k];
-            double v = s / 3.0;
+            double v = (light[i] + light[i + 1] + light[i + 2]) / 3.0;
             sum += v;
             count++;
             black += v < 6;
@@ -229,6 +240,6 @@ void check_resources(const Bsp& b, const std::string& bsp_path, const std::strin
         std::string f = "gfx/env/" + sky + s + ".tga";
         if (!fs::is_regular_file(valve / f)) missing.push_back(f);
     }
-    std::printf("resources: %zu files + 6 sky faces %s\n", need.size(), missing.empty() ? "found" : "");
+    std::printf("resources: %zu files and 6 sky faces checked, %zu missing\n", need.size(), missing.size());
     for (auto& f : missing) report_error("missing file " + f);
 }

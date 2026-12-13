@@ -9,23 +9,21 @@ using Cell = std::array<int, 3>;
 
 struct Signature {
     bool sky = false;
-    std::map<std::string, Tex> faces;
+    std::map<Face, Tex> faces;
 };
-
-static bool same_look(const Tex& a, const Tex& b) { return a.name == b.name && a.top == b.top && a.scale == b.scale; }
 
 static std::optional<Signature> merge(const Signature& a, const Signature& b) {
     if (a.sky != b.sky) return std::nullopt;
     Signature m = a;
     for (auto& [d, t] : b.faces) {
         auto it = a.faces.find(d);
-        if (it != a.faces.end() && !same_look(it->second, t)) return std::nullopt;
+        if (it != a.faces.end() && !(it->second == t)) return std::nullopt;
         m.faces.insert_or_assign(d, t);
     }
     return m;
 }
 
-std::vector<Brush> RoomCarver::brushes() const {
+std::vector<MapBrush> RoomCarver::brushes() const {
     std::array<std::vector<double>, 3> cs;
     for (int i = 0; i < 3; i++) {
         std::set<double> values;
@@ -69,12 +67,12 @@ std::vector<Brush> RoomCarver::brushes() const {
                     continue;
                 }
                 Signature s;
-                for (auto& [d, n] : directions) {
+                for (auto& [face, n] : face_directions) {
                     Cell q{x + (int)n.x, y + (int)n.y, z + (int)n.z};
                     if (!is_air(q)) continue;
                     auto own = cells.find(k);
                     const Skin& skin = own != cells.end() ? own->second->skin : cells.at(q)->skin;
-                    s.faces.insert_or_assign(d, skin.pick(d));
+                    s.faces.insert_or_assign(face, skin.pick(face));
                 }
                 if (s.faces.empty()) {
                     bool near_air = false;
@@ -96,7 +94,7 @@ std::vector<Brush> RoomCarver::brushes() const {
         return std::tie(a[2], a[1], a[0]) < std::tie(b[2], b[1], b[0]);
     });
     std::set<Cell> used;
-    std::vector<Brush> out;
+    std::vector<MapBrush> out;
     for (const Cell& k : order) {
         if (used.count(k)) continue;
         Cell lo = k, hi{k[0] + 1, k[1] + 1, k[2] + 1};
@@ -129,8 +127,8 @@ std::vector<Brush> RoomCarver::brushes() const {
         Extent e{cs[0][lo[0]], cs[1][lo[1]], cs[2][lo[2]], cs[0][hi[0]], cs[1][hi[1]], cs[2][hi[2]]};
         if (S.sky) out.push_back(box(e, "sky"));
         else {
-            Skin skin{{"*", "NULL"}, {"side", "NULL"}};
-            for (auto& [d, t] : S.faces) skin = skin.with(d, t);
+            Skin skin("NULL");
+            for (auto& [face, t] : S.faces) skin.face(face, t);
             out.push_back(box(e, skin));
         }
     }

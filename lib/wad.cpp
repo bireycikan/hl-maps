@@ -32,7 +32,7 @@ static Box make_box(std::vector<ColorCount> colors) {
             lo = std::min(lo, c.color[i]);
             hi = std::max(hi, c.color[i]);
         }
-        if (hi - lo >= b.spread) {
+        if (hi - lo > b.spread) {
             b.spread = hi - lo;
             b.axis = i;
         }

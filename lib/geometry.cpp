@@ -4,92 +4,70 @@
 #include <cstdio>
 #include <stdexcept>
 
-const std::array<std::pair<const char*, Vec>, 6> directions = {{
-    {"+x", {1, 0, 0}}, {"-x", {-1, 0, 0}}, {"+y", {0, 1, 0}}, {"-y", {0, -1, 0}}, {"+z", {0, 0, 1}}, {"-z", {0, 0, -1}}}};
+const std::array<FaceDirection, 6> face_directions = {{{Face::PosX, {1, 0, 0}},
+                                                     {Face::NegX, {-1, 0, 0}},
+                                                     {Face::PosY, {0, 1, 0}},
+                                                     {Face::NegY, {0, -1, 0}},
+                                                     {Face::PosZ, {0, 0, 1}},
+                                                     {Face::NegZ, {0, 0, -1}}}};
 
 static std::map<std::string, std::pair<int, int>> texture_sizes;
 
 void set_texture_sizes(const std::map<std::string, std::pair<int, int>>& sizes) { texture_sizes = sizes; }
 
-const Tex& Skin::pick(const std::string& dir) const {
-    if (auto it = faces.find(dir); it != faces.end()) return it->second;
-    if (auto it = faces.find(dir[1] != 'z' ? "side" : "*"); it != faces.end()) return it->second;
-    if (auto it = faces.find("*"); it != faces.end()) return it->second;
-    throw std::runtime_error("no texture for face " + dir);
+const Tex& Skin::pick(Face f) const {
+    if (auto it = faces.find(f); it != faces.end()) return it->second;
+    bool horizontal = f != Face::PosZ && f != Face::NegZ;
+    if (horizontal && side) return *side;
+    if (rest) return *rest;
+    throw std::runtime_error("a skin has no texture for one of its faces");
 }
 
-Skin Skin::with(const std::string& dir, Tex t) const {
-    Skin s = *this;
-    s.faces.insert_or_assign(dir, std::move(t));
-    return s;
+const Tex& Skin::pick_slanted() const {
+    if (side) return *side;
+    if (rest) return *rest;
+    throw std::runtime_error("a skin has no texture for a slanted face");
 }
 
-static std::string number(double x) {
-    if (x == std::trunc(x)) return std::to_string((long long)x);
-    char buf[64];
-    std::snprintf(buf, sizeof buf, "%.6f", x);
-    std::string s = buf;
-    while (!s.empty() && s.back() == '0') s.pop_back();
-    if (!s.empty() && s.back() == '.') s.pop_back();
-    return s;
-}
-
-static double floor_mod(double a, double m) {
-    double r = std::fmod(a, m);
-    if (r != 0 && ((m < 0) != (r < 0))) r += m;
-    return r;
-}
-
-std::string face_line(const std::vector<Vec>& verts, Vec n, const Tex& tex) {
+MapFace map_face(const std::vector<Vec>& verts, Vec n, const Tex& tex) {
     Vec a = verts[0], b = verts[1], c = verts[2];
     if (dot(cross(a - b, c - b), n) < 0) std::swap(a, c);
     n = nrm(n);
-    Vec u, v;
-    if (std::fabs(n.z) > .75) {
-        u = {1, 0, 0};
-        v = {0, -1, 0};
-    } else {
-        u = nrm(cross(Vec{} - n, {0, 0, 1}));
-        v = {0, 0, -1};
+    MapFace f{{a, b, c}, tex.name, {1, 0, 0}, {0, -1, 0}};
+    bool flat = std::fabs(n.z) > .75;
+    if (!flat) {
+        f.u = nrm(cross(Vec{} - n, {0, 0, 1}));
+        f.v = {0, 0, -1};
     }
-    double su = 1, sv = 1, ou = 0, ov = 0;
     auto size = texture_sizes.find(tex.name);
     if (tex.name != "NULL" && size != texture_sizes.end()) {
         if (tex.fit) {
             auto [w, h] = size->second;
             double umin = 1e18, umax = -1e18, vmin = 1e18, vmax = -1e18;
             for (Vec p : verts) {
-                umin = std::min(umin, dot(p, u));
-                umax = std::max(umax, dot(p, u));
-                vmin = std::min(vmin, dot(p, v));
-                vmax = std::max(vmax, dot(p, v));
+                umin = std::min(umin, dot(p, f.u));
+                umax = std::max(umax, dot(p, f.u));
+                vmin = std::min(vmin, dot(p, f.v));
+                vmax = std::max(vmax, dot(p, f.v));
             }
-            su = (umax - umin) / w;
-            sv = (vmax - vmin) / h;
-            ou = -umin / su;
-            ov = -vmin / sv;
-        } else {
-            su = sv = tex.scale;
-            ov = std::fabs(n.z) <= .75 ? tex.top / sv : 0;
-            ov = floor_mod(ov, size->second.second);
-        }
+            f.scale_u = (umax - umin) / w;
+            f.scale_v = (vmax - vmin) / h;
+            f.offset_u = -umin / f.scale_u;
+            f.offset_v = -vmin / f.scale_v;
+        } else if (!flat) f.offset_v = std::fmod(tex.top, size->second.second);
     }
-    std::string line;
-    for (Vec p : {a, b, c}) line += "( " + number(p.x) + " " + number(p.y) + " " + number(p.z) + " ) ";
-    line += tex.name + " [ " + number(u.x) + " " + number(u.y) + " " + number(u.z) + " " + number(ou) + " ] [ " + number(v.x) + " " +
-            number(v.y) + " " + number(v.z) + " " + number(ov) + " ] 0 " + number(su) + " " + number(sv);
-    return line;
+    return f;
 }
 
-Brush box(const Extent& e, const Skin& skin) {
+MapBrush box(const Extent& e, const Skin& skin) {
     double X[2] = {std::min(e[0], e[3]), std::max(e[0], e[3])};
     double Y[2] = {std::min(e[1], e[4]), std::max(e[1], e[4])};
     double Z[2] = {std::min(e[2], e[5]), std::max(e[2], e[5])};
     if (!(X[1] > X[0] && Y[1] > Y[0] && Z[1] > Z[0])) throw std::runtime_error("empty box");
-    Brush out;
-    for (auto& [d, n] : directions) {
-        int ax = d[1] - 'x';
-        int s = d[0] == '+';
+    MapBrush out;
+    for (auto& [face, n] : face_directions) {
+        int ax = n.x ? 0 : n.y ? 1 : 2;
+        int s = n[ax] > 0;
         std::vector<Vec> vs;
         for (auto [i, j] : {std::pair{0, 0}, {1, 0}, {1, 1}, {0, 1}}) {
             int r[3];
@@ -97,7 +75,7 @@ Brush box(const Extent& e, const Skin& skin) {
             for (int q = 0; q < 3; q++) r[q] = q == ax ? s : (k++ == 0 ? i : j);
             vs.push_back({X[r[0]], Y[r[1]], Z[r[2]]});
         }
-        out.push_back(face_line(vs, n, skin.pick(d)));
+        out.push_back(map_face(vs, n, skin.pick(face)));
     }
     return out;
 }
@@ -109,7 +87,7 @@ static Vec lift(Point2 p, int ax, double a) {
     return {r[0], r[1], r[2]};
 }
 
-Brush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, const Skin& skin) {
+MapBrush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, const Skin& skin) {
     int ax = axis - 'x';
     Point2 center{0, 0};
     for (auto& p : pts) {
@@ -118,13 +96,14 @@ Brush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, con
     }
     center = {center[0] / pts.size(), center[1] / pts.size()};
     Vec C = lift(center, ax, (a0 + a1) / 2);
-    Brush out;
+    MapBrush out;
     for (auto [a, s] : {std::pair{a0, -1}, {a1, 1}}) {
         Vec n;
         n[ax] = s;
         std::vector<Vec> cap;
         for (auto& p : pts) cap.push_back(lift(p, ax, a));
-        out.push_back(face_line(cap, n, skin.pick(std::string(s > 0 ? "+" : "-") + axis)));
+        Face face = ax == 0 ? (s > 0 ? Face::PosX : Face::NegX) : ax == 1 ? (s > 0 ? Face::PosY : Face::NegY) : (s > 0 ? Face::PosZ : Face::NegZ);
+        out.push_back(map_face(cap, n, skin.pick(face)));
     }
     for (size_t i = 0; i < pts.size(); i++) {
         const Point2& p = pts[i];
@@ -133,13 +112,14 @@ Brush prism(const std::vector<Point2>& pts, char axis, double a0, double a1, con
         Vec n = cross(vs[1] - vs[0], vs[3] - vs[0]);
         if (dot(n, vs[0] - C) < 0) n = n * -1;
         Vec u = nrm(n);
-        std::string d = u.z > .3 ? "+z" : u.z < -.3 ? "-z" : "side";
-        for (auto& [name, dir] : directions)
+        const Tex* tex = nullptr;
+        for (auto& [face, dir] : face_directions)
             if (dot(dir, u) > .99) {
-                d = name;
+                tex = &skin.pick(face);
                 break;
             }
-        out.push_back(face_line(vs, n, skin.pick(d)));
+        if (!tex) tex = u.z > .3 ? &skin.pick(Face::PosZ) : u.z < -.3 ? &skin.pick(Face::NegZ) : &skin.pick_slanted();
+        out.push_back(map_face(vs, n, *tex));
     }
     return out;
 }

@@ -7,10 +7,6 @@
 #include <sstream>
 #include <stdexcept>
 
-const std::array<const char*, Bsp::lump_count> Bsp::lump_names = {
-    "entities", "planes", "textures", "vertexes", "visibility", "nodes", "texinfo", "faces",
-    "lighting", "clipnodes", "leafs", "marksurfaces", "edges", "surfedges", "models"};
-
 template <typename T>
 static std::vector<T> records(const std::vector<unsigned char>& lump) {
     std::vector<T> out(lump.size() / sizeof(T));
@@ -54,23 +50,17 @@ Bsp::Bsp(const std::string& path) {
         int offset = read_int(4 + 8 * i), length = read_int(8 + 8 * i);
         lumps[i].assign(d.begin() + offset, d.begin() + offset + length);
     }
-    planes = records<BspPlane>(lump("planes"));
-    nodes = records<BspNode>(lump("nodes"));
-    clipnodes = records<BspClipNode>(lump("clipnodes"));
-    leafs = records<BspLeaf>(lump("leafs"));
-    texinfo = records<BspTexinfo>(lump("texinfo"));
-    faces = records<BspFace>(lump("faces"));
-    vertexes = records<std::array<float, 3>>(lump("vertexes"));
-    edges = records<std::array<unsigned short, 2>>(lump("edges"));
-    surfedges = records<int>(lump("surfedges"));
-    models = records<BspModel>(lump("models"));
-    ents = parse_entities(lump("entities"));
-}
-
-const std::vector<unsigned char>& Bsp::lump(const std::string& name) const {
-    for (int i = 0; i < lump_count; i++)
-        if (name == lump_names[i]) return lumps[i];
-    throw std::runtime_error("no lump " + name);
+    planes = records<BspPlane>(lump(Lump::Planes));
+    nodes = records<BspNode>(lump(Lump::Nodes));
+    clipnodes = records<BspClipNode>(lump(Lump::Clipnodes));
+    leafs = records<BspLeaf>(lump(Lump::Leafs));
+    texinfo = records<BspTexinfo>(lump(Lump::Texinfo));
+    faces = records<BspFace>(lump(Lump::Faces));
+    vertexes = records<std::array<float, 3>>(lump(Lump::Vertexes));
+    edges = records<std::array<unsigned short, 2>>(lump(Lump::Edges));
+    surfedges = records<int>(lump(Lump::Surfedges));
+    models = records<BspModel>(lump(Lump::Models));
+    ents = parse_entities(lump(Lump::Entities));
 }
 
 static double side_of(const BspPlane& pl, Vec p) {
@@ -136,7 +126,7 @@ std::optional<std::array<unsigned char, 3>> Bsp::light_below(int n, Vec a, Vec b
     double t = fa / (fa - fb);
     Vec mid{a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t};
     if (auto r = light_below(node.children[side], a, mid)) return r;
-    const std::vector<unsigned char>& light = lump("lighting");
+    const std::vector<unsigned char>& light = lump(Lump::Lighting);
     for (int f = node.first_face; f < node.first_face + node.face_count; f++) {
         const BspTexinfo& v = texinfo[faces[f].texinfo];
         if (v.flags & 1) continue;

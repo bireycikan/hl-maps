@@ -69,10 +69,11 @@ Vec sky_shade(Vec d) {
     Vec c{2, 3, 7};
     Vec ax = nrm({.35, .25, .9});
     double b = dot(d, ax), w = fbm(d * 3 + Vec{5, 5, 5}, 5);
-    double band = std::exp(-std::pow((b + (w - .5) * .55) / .23, 2));
-    double f = fbm(d * 6 + Vec{11, 3, 7}, 6);
-    c = c + Vec{34, 24, 78} * (band * f * 1.3) + Vec{14, 58, 84} * (band * std::pow(fbm(d * 4 + Vec{2, 8, 1}, 5), 2) * 2.1);
-    c = c + Vec{80, 30, 66} * (band * std::pow(std::max(0.0, fbm(d * 5 + Vec{31, 8, 1}, 5) - .42), 1.0) * 1.7);
+    double off = (b + (w - .5) * .55) / .23;
+    double band = std::exp(-off * off);
+    double f = fbm(d * 6 + Vec{11, 3, 7}, 6), g = fbm(d * 4 + Vec{2, 8, 1}, 5);
+    c = c + Vec{34, 24, 78} * (band * f * 1.3) + Vec{14, 58, 84} * (band * (g * g) * 2.1);
+    c = c + Vec{80, 30, 66} * (band * std::max(0.0, fbm(d * 5 + Vec{31, 8, 1}, 5) - .42) * 1.7);
     c = add_stars(d, band, c);
     double sa = std::acos(std::min(1.0, dot(d, sun_dir)));
     c = c + Vec{255, 244, 226} * (sa < .035 ? 1.4 : 0) + Vec{190, 180, 200} * (.9 * std::exp(-sa * 13)) +
