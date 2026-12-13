@@ -4,14 +4,14 @@
 
 - [ ] The friends' server (the half-life-server repo) has no way to add a custom map yet. Adding one is that repo's work; once it can, the
   release zip goes there (M3).
-- [ ] veramar, step 2 (M4): the performance check below, before any work on the look. If it fails, the layout goes back to Gemini
-  (`/gemini`).
-- [ ] veramar, step 3 (M4): the look: facades, neon, signs, palms, vehicles, the dusk sky.
+- [ ] veramar (M4): the look: facades, neon, signs, palms, vehicles, the dusk sky.
 
 ## User decisions
 
 - [ ] How friends get aphelion: the repository is private, so they cannot open the release page the README names. Proposed: send them the
   release zip. The other ways are a public repository or adding them to it.
+- [ ] aphelion's containment field: the [design](maps/aphelion/DESIGN.md) says it closes the top of the reactor bay during a breach. In the map it
+  is there from the start and goes away during the breach. Which one is right?
 
 ## In-game checks: aphelion
 
@@ -26,13 +26,11 @@ runs in single player and the checks do not count. Answer each check in words.
 
 ## In-game checks: veramar
 
-Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md). The textures are placeholders: the hotel
-roof and water checks wait for the look (step 3), the others can be done now.
+Setup as for aphelion, with `map veramar`. The places are in the [design](maps/veramar/DESIGN.md). The textures are placeholders: the
+performance, hotel roof and water checks wait for the look, the others can be done now.
 
-- [ ] Performance: `r_speeds 1` shows wpoly roughly below 1500 from the top of the viaduct's east stairs looking west, from the marina's
-  north-west quay looking south-east, and from the north-west corner of the Strip looking east.
-- [ ] Heat: press the alarm in the bank. The boat house and the roof's north gate open at once, the smuggler shed and the roof's south gate at
-  15 s, both vault doors at 30 s. Bell and red door lights at 50 s, everything closes at 55 s. A second press before 75 s does nothing.
+- [ ] Performance with the look: `r_speeds 1` shows wpoly roughly below 1500 from the top of the viaduct's east stairs looking west, from the
+  marina's north-west quay looking south-east, and from the north-west corner of the Strip looking east.
 - [ ] Shutters: stand in a shutter frame at 55 s, once without armour and once with 100 armour. You die both times and are not stuck.
 - [ ] Ways out: stay in each stash until it closes, then leave by its drop. You take no damage and find the way back up.
 - [ ] Closed stashes: without the alarm, try to get into the boat house, the shed and the vault from outside. You cannot.
